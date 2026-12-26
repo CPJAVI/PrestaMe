@@ -71,48 +71,42 @@
       background: var(--bg-grad);
       color: var(--text);
       min-height: 100dvh;
-      padding-top: clamp(92px, 12vw, 118px);
+      padding-top: clamp(112px, 13vw, 136px);
       overflow-x: hidden;
       font-size: clamp(0.95rem, 0.35vw + 0.88rem, 1.05rem);
       transition: background 0.25s ease, color 0.2s ease;
     }
 
-    /* Marca PrestaMe con imagen PNG sin fondo */
     .brand-btn {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       background: transparent;
       border: none;
-      padding: 2px 6px;
+      padding: 0 6px 0 0;
       border-radius: 10px;
       cursor: pointer;
-      text-decoration: none;
       flex-shrink: 0;
     }
     .brand-btn:hover { transform: none; opacity: 0.96; }
 
     .brand-logo-img {
-      height: 46px;
+      height: clamp(56px, 6.8vw, 74px);
       width: auto;
       display: block;
       object-fit: contain;
     }
-    @media (max-width: 640px) {
-      .brand-logo-img { height: 38px; }
-    }
 
-    /* Barras superiores escalables y jerarquizadas */
     .top-bar {
       position: fixed;
-      top: clamp(8px, 1.5vw, 16px);
+      top: clamp(8px, 1.4vw, 14px);
       left: 50%;
       transform: translateX(-50%);
-      width: min(1180px, calc(100% - clamp(16px, 3vw, 32px)));
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      width: min(1220px, calc(100% - clamp(16px, 3vw, 32px)));
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 8px clamp(12px, 2vw, 20px);
       display: flex;
       flex-wrap: wrap;
@@ -128,14 +122,14 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
       flex: 1 1 auto;
     }
 
     .nav-divider {
       width: 1px;
-      height: 24px;
+      height: 32px;
       background: var(--border);
       margin: 0 4px;
       flex-shrink: 0;
@@ -170,7 +164,7 @@
       white-space: nowrap;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .nav-account {
         width: 100%;
         justify-content: space-between;
@@ -182,7 +176,6 @@
       .nav-divider { display: none; }
     }
 
-    /* Botones y controles */
     button, select {
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -224,11 +217,10 @@
     }
 
     .container {
-      width: min(1180px, calc(100% - clamp(16px, 3vw, 32px)));
+      width: min(1220px, calc(100% - clamp(16px, 3vw, 32px)));
       margin: 0 auto 64px;
     }
 
-    /* Tarjeta editorial tipo ficha/lomo */
     .card {
       position: relative;
       background: var(--surface);
@@ -276,13 +268,33 @@
 
     .filters {
       display: grid;
-      grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(150px, 1fr)) auto;
+      grid-template-columns: minmax(200px, 2.2fr) repeat(2, minmax(150px, 1fr)) auto;
       gap: 10px;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .filters { grid-template-columns: 1fr; }
+    }
+
+    .catalog-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
     .grid-books {
@@ -320,7 +332,6 @@
     .badge.role-biblioteca { background: var(--success-bg); color: var(--success-text); }
     .badge.role-admin { background: var(--warn-bg); color: var(--warn-text); }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -393,7 +404,6 @@
   </style>
 </head>
 <body>
-  <!-- Cabecera pública -->
   <header id="floatingHeader" class="top-bar">
     <div class="nav-group-main">
       <button id="brandPublicBtn" class="brand-btn" type="button" title="Ir a la página principal">
@@ -406,7 +416,6 @@
     </div>
   </header>
 
-  <!-- Barra superior privada (navegación jerarquizada + cuenta aislada) -->
   <nav id="topNav" class="top-bar hidden" aria-label="Navegación principal">
     <div class="nav-group-main">
       <button id="brandPrivateBtn" class="brand-btn" type="button" title="Ir a la página principal">
@@ -431,12 +440,14 @@
         <h2>Explorar catálogo y bibliotecas</h2>
         <p class="muted">Consulta libros y bibliotecas sin registrarte. Disponible cuando hay más de 1 copia en stock.</p>
         <div class="filters">
-          <input id="pubSearch" class="field" style="margin:0" type="text" placeholder="Buscar por título, autor o biblioteca..." />
+          <input id="pubSearch" class="field" style="margin:0" type="text" placeholder="Buscar por título, autor, género o biblioteca..." />
           <select id="pubGenre" class="field" style="margin:0"></select>
           <select id="pubLibrary" class="field" style="margin:0"></select>
           <button id="pubOnlyAvail" type="button">Solo disponibles (&gt;1)</button>
         </div>
+        <div id="pubCatalogBar" class="catalog-bar"></div>
         <div id="publicBooksGrid" class="grid-books"></div>
+        <div id="pubPagination" class="pagination"></div>
       </div>
     </section>
 
@@ -445,14 +456,12 @@
     </section>
   </main>
 
-  <!-- Ventanita modal -->
   <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-box">
       <button id="closeModalBtn" class="modal-close" type="button" aria-label="Cerrar">×</button>
 
       <div id="loginBox">
         <h2>Iniciar sesión</h2>
-
         <form id="loginForm">
           <label for="loginUser">Usuario</label>
           <input id="loginUser" type="text" required autocomplete="username" />
@@ -501,6 +510,9 @@
       sessionUser: null,
       activeTab: "novedades",
       pubOnlyAvail: false,
+      pubPage: 1,
+      privPage: 1,
+      pageSize: 24,
       users: [
         { username: "admin", password: "admin", name: "Administrador", email: "admin@biblio.local", role: "admin", libraryName: "Red Central", libraryRequest: null },
         { username: "biblio1", password: "123", name: "Coord. Norte", email: "norte@biblio.local", role: "biblioteca", libraryName: "Biblioteca Norte", libraryRequest: { status: "approved", libraryName: "Biblioteca Norte" } },
@@ -513,6 +525,11 @@
         { id: "b4", title: "Clean Code", author: "Robert C. Martin", genre: "Tecnología", library: "Red Central", owner: "admin", stock: 2, active: true, isNew: true }
       ],
       loans: []
+    };
+
+    const catalogFilters = {
+      pub: { q: "", genre: "", library: "", onlyNew: false },
+      priv: { q: "", genre: "", library: "", onlyNew: false }
     };
 
     function getTheme() {
@@ -561,25 +578,53 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Evita romper el flujo si localStorage se llena con catálogos enormes
+      }
     }
 
     let state = loadState();
+    let bookIndexCache = null;
+
+    function getIndexedBooks() {
+      if (bookIndexCache && bookIndexCache.ref === state.books && bookIndexCache.len === state.books.length) {
+        return bookIndexCache.items;
+      }
+      const items = state.books.map(b => ({
+        book: b,
+        haystack: `${b.title} ${b.author} ${b.genre} ${b.library}`.toLowerCase()
+      }));
+      bookIndexCache = { ref: state.books, len: state.books.length, items };
+      return items;
+    }
+
+    function invalidateBookIndex() {
+      bookIndexCache = null;
+    }
+
+    function debounce(fn, delay = 120) {
+      let t = null;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), delay);
+      };
+    }
 
     document.getElementById("brandPublicBtn").addEventListener("click", () => {
-      document.getElementById("pubSearch").value = "";
-      document.getElementById("pubGenre").value = "";
-      document.getElementById("pubLibrary").value = "";
+      catalogFilters.pub = { q: "", genre: "", library: "", onlyNew: false };
       state.pubOnlyAvail = false;
+      state.pubPage = 1;
+      document.getElementById("pubSearch").value = "";
       document.getElementById("pubOnlyAvail").classList.remove("active");
-      saveState();
       renderPublicBooks();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     document.getElementById("brandPrivateBtn").addEventListener("click", () => {
       state.activeTab = "novedades";
-      saveState();
+      state.privPage = 1;
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -618,63 +663,156 @@
       el.className = `msg show ${ok ? "ok" : "err"}`;
     }
 
-    ["pubSearch", "pubGenre", "pubLibrary"].forEach(id => {
-      document.getElementById(id).addEventListener("input", renderPublicBooks);
-      document.getElementById(id).addEventListener("change", renderPublicBooks);
+    function filterBooks({ q = "", genre = "", library = "", onlyAvail = false, onlyNew = false }) {
+      const term = q.trim().toLowerCase();
+      const indexed = getIndexedBooks();
+      const genres = new Set();
+      const libraries = new Set();
+      const matched = [];
+
+      for (let i = 0; i < indexed.length; i++) {
+        const { book, haystack } = indexed[i];
+        if (!book.active) continue;
+        genres.add(book.genre);
+        libraries.add(book.library);
+
+        if (term && !haystack.includes(term)) continue;
+        if (genre && book.genre !== genre) continue;
+        if (library && book.library !== library) continue;
+        if (onlyAvail && !isAvailable(book)) continue;
+        if (onlyNew && !book.isNew) continue;
+        matched.push(book);
+      }
+
+      return {
+        matched,
+        genres: [...genres].sort((a, b) => a.localeCompare(b, "es")),
+        libraries: [...libraries].sort((a, b) => a.localeCompare(b, "es"))
+      };
+    }
+
+    function renderPaginationHtml(totalItems, page, pageSize, prefix) {
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      const safePage = Math.min(Math.max(1, page), totalPages);
+      const start = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
+      const end = Math.min(totalItems, safePage * pageSize);
+
+      return `
+        <span class="muted">Mostrando ${start}–${end} de ${totalItems} libros · Página ${safePage}/${totalPages}</span>
+        <div class="actions-inline">
+          <select data-pagesize="${prefix}" class="field" style="margin:0;width:auto;padding:6px 10px;">
+            ${[12, 24, 48, 96].map(n => `<option value="${n}" ${n === pageSize ? "selected" : ""}>${n} / pág.</option>`).join("")}
+          </select>
+          <button type="button" data-page="${prefix}:1" ${safePage <= 1 ? "disabled" : ""}>«</button>
+          <button type="button" data-page="${prefix}:${safePage - 1}" ${safePage <= 1 ? "disabled" : ""}>Anterior</button>
+          <button type="button" data-page="${prefix}:${safePage + 1}" ${safePage >= totalPages ? "disabled" : ""}>Siguiente</button>
+          <button type="button" data-page="${prefix}:${totalPages}" ${safePage >= totalPages ? "disabled" : ""}>»</button>
+        </div>
+      `;
+    }
+
+    const onPubSearchInput = debounce(e => {
+      catalogFilters.pub.q = e.target.value;
+      state.pubPage = 1;
+      renderPublicBooks();
+    }, 120);
+
+    document.getElementById("pubSearch").addEventListener("input", onPubSearchInput);
+    document.getElementById("pubGenre").addEventListener("change", e => {
+      catalogFilters.pub.genre = e.target.value;
+      state.pubPage = 1;
+      renderPublicBooks();
+    });
+    document.getElementById("pubLibrary").addEventListener("change", e => {
+      catalogFilters.pub.library = e.target.value;
+      state.pubPage = 1;
+      renderPublicBooks();
     });
     document.getElementById("pubOnlyAvail").addEventListener("click", e => {
       state.pubOnlyAvail = !state.pubOnlyAvail;
+      state.pubPage = 1;
       e.target.classList.toggle("active", state.pubOnlyAvail);
-      saveState();
+      renderPublicBooks();
+    });
+
+    document.getElementById("pubPagination").addEventListener("click", e => {
+      const btn = e.target.closest("[data-page]");
+      if (!btn) return;
+      const [, p] = btn.dataset.page.split(":");
+      state.pubPage = Number(p) || 1;
+      renderPublicBooks();
+    });
+    document.getElementById("pubPagination").addEventListener("change", e => {
+      const sel = e.target.closest("[data-pagesize]");
+      if (!sel) return;
+      state.pageSize = Number(sel.value) || 24;
+      state.pubPage = 1;
       renderPublicBooks();
     });
 
     function renderPublicBooks() {
-      const q = document.getElementById("pubSearch").value.trim().toLowerCase();
       const genreSel = document.getElementById("pubGenre");
       const libSel = document.getElementById("pubLibrary");
 
-      const activeBooks = state.books.filter(b => b.active);
-      const genres = [...new Set(activeBooks.map(b => b.genre))];
-      const libs = [...new Set(activeBooks.map(b => b.library))];
-
-      const prevGenre = genreSel.value;
-      const prevLib = libSel.value;
-      genreSel.innerHTML = `<option value="">Todos los géneros</option>` + genres.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
-      libSel.innerHTML = `<option value="">Todas las bibliotecas</option>` + libs.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
-      if (genres.includes(prevGenre)) genreSel.value = prevGenre;
-      if (libs.includes(prevLib)) libSel.value = prevLib;
-
-      const filtered = activeBooks.filter(b => {
-        if (q && !`${b.title} ${b.author} ${b.library} ${b.genre}`.toLowerCase().includes(q)) return false;
-        if (genreSel.value && b.genre !== genreSel.value) return false;
-        if (libSel.value && b.library !== libSel.value) return false;
-        if (state.pubOnlyAvail && !isAvailable(b)) return false;
-        return true;
+      const { matched, genres, libraries } = filterBooks({
+        q: catalogFilters.pub.q,
+        genre: catalogFilters.pub.genre,
+        library: catalogFilters.pub.library,
+        onlyAvail: state.pubOnlyAvail
       });
 
-      const grid = document.getElementById("publicBooksGrid");
-      if (!filtered.length) {
-        grid.innerHTML = `<p class="muted">No hay libros que coincidan con el filtro.</p>`;
-        return;
+      genreSel.innerHTML = `<option value="">Todos los géneros</option>` + genres.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+      libSel.innerHTML = `<option value="">Todas las bibliotecas</option>` + libraries.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+      if (genres.includes(catalogFilters.pub.genre)) genreSel.value = catalogFilters.pub.genre;
+      if (libraries.includes(catalogFilters.pub.library)) libSel.value = catalogFilters.pub.library;
+
+      const pageSize = state.pageSize || 24;
+      const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
+      state.pubPage = Math.min(Math.max(1, state.pubPage), totalPages);
+      const slice = matched.slice((state.pubPage - 1) * pageSize, state.pubPage * pageSize);
+
+      document.getElementById("pubCatalogBar").innerHTML = `
+        <span class="muted"><strong>${matched.length}</strong> resultados en el catálogo</span>
+        ${(catalogFilters.pub.q || catalogFilters.pub.genre || catalogFilters.pub.library || state.pubOnlyAvail)
+          ? `<button type="button" id="clearPubFiltersBtn">Limpiar filtros</button>`
+          : ""}
+      `;
+      const clearBtn = document.getElementById("clearPubFiltersBtn");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          catalogFilters.pub = { q: "", genre: "", library: "", onlyNew: false };
+          state.pubOnlyAvail = false;
+          state.pubPage = 1;
+          document.getElementById("pubSearch").value = "";
+          document.getElementById("pubOnlyAvail").classList.remove("active");
+          renderPublicBooks();
+        });
       }
 
-      grid.innerHTML = filtered.map(b => {
-        const avail = isAvailable(b);
-        return `
-          <div class="book-card">
-            <div>
-              <strong>${esc(b.title)}</strong>
-              <div class="muted">${esc(b.author)} · <strong>${esc(b.library)}</strong></div>
-              <div class="book-meta">
-                <span class="badge genre">${esc(b.genre)}</span>
-                <span class="badge ${avail ? "ok" : "out"}">${avail ? "Disponible" : "No disponible"}</span>
-                <span class="badge role-usuario">Stock: ${b.stock}</span>
+      const grid = document.getElementById("publicBooksGrid");
+      if (!slice.length) {
+        grid.innerHTML = `<p class="muted">No hay libros que coincidan con el filtro.</p>`;
+      } else {
+        grid.innerHTML = slice.map(b => {
+          const avail = isAvailable(b);
+          return `
+            <div class="book-card">
+              <div>
+                <strong>${esc(b.title)}</strong>
+                <div class="muted">${esc(b.author)} · <strong>${esc(b.library)}</strong></div>
+                <div class="book-meta">
+                  ${b.isNew ? `<span class="badge ok">Novedad</span>` : ""}
+                  <span class="badge genre">${esc(b.genre)}</span>
+                  <span class="badge ${avail ? "ok" : "out"}">${avail ? "Disponible" : "No disponible"}</span>
+                  <span class="badge role-usuario">Stock: ${b.stock}</span>
+                </div>
               </div>
             </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
+
+      document.getElementById("pubPagination").innerHTML = renderPaginationHtml(matched.length, state.pubPage, pageSize, "pub");
     }
 
     document.getElementById("loginForm").addEventListener("submit", e => {
@@ -686,6 +824,7 @@
       if (!user) return setMsg(msg, "Usuario o contraseña incorrectos.", false);
       state.sessionUser = user.username;
       state.activeTab = "novedades";
+      state.privPage = 1;
       saveState();
       e.target.reset();
       closeModal();
@@ -773,7 +912,11 @@
       ).join("");
 
       navTabs.querySelectorAll("[data-tab]").forEach(btn => {
-        btn.addEventListener("click", () => { state.activeTab = btn.dataset.tab; saveState(); render(); });
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          state.privPage = 1;
+          render();
+        });
       });
 
       document.getElementById("navUserLabel").textContent = user.name || user.username;
@@ -784,13 +927,47 @@
       const box = document.getElementById("privateContent");
 
       if (state.activeTab === "novedades") {
-        const news = state.books.filter(b => b.active);
+        const f = catalogFilters.priv;
+        const { matched, genres, libraries } = filterBooks({
+          q: f.q,
+          genre: f.genre,
+          library: f.library,
+          onlyAvail: state.pubOnlyAvail,
+          onlyNew: f.onlyNew
+        });
+
+        const pageSize = state.pageSize || 24;
+        const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
+        state.privPage = Math.min(Math.max(1, state.privPage), totalPages);
+        const slice = matched.slice((state.privPage - 1) * pageSize, state.privPage * pageSize);
+
         box.innerHTML = `
           <div class="card">
             <h2>Novedades y catálogo</h2>
             ${user.libraryRequest?.status === "pending" ? `<p class="badge pending" style="margin-bottom:12px;">Solicitud de biblioteca pendiente de aprobación</p>` : ""}
+            <div class="filters">
+              <input id="privSearch" class="field" style="margin:0" type="text" value="${esc(f.q)}" placeholder="Buscar entre ${state.books.length} libros (título, autor, género, biblioteca)..." />
+              <select id="privGenre" class="field" style="margin:0">
+                <option value="">Todos los géneros</option>
+                ${genres.map(g => `<option value="${esc(g)}" ${g === f.genre ? "selected" : ""}>${esc(g)}</option>`).join("")}
+              </select>
+              <select id="privLibrary" class="field" style="margin:0">
+                <option value="">Todas las bibliotecas</option>
+                ${libraries.map(l => `<option value="${esc(l)}" ${l === f.library ? "selected" : ""}>${esc(l)}</option>`).join("")}
+              </select>
+              <div class="actions-inline">
+                <button id="privOnlyNew" class="${f.onlyNew ? "active" : ""}" type="button">Novedades</button>
+                <button id="privOnlyAvail" class="${state.pubOnlyAvail ? "active" : ""}" type="button">Disponibles (&gt;1)</button>
+              </div>
+            </div>
+            <div class="catalog-bar">
+              <span class="muted"><strong>${matched.length}</strong> coincidencias</span>
+              ${(f.q || f.genre || f.library || f.onlyNew || state.pubOnlyAvail)
+                ? `<button id="privClearFilters" type="button">Limpiar filtros</button>`
+                : ""}
+            </div>
             <div class="grid-books">
-              ${news.map(b => {
+              ${!slice.length ? `<p class="muted">No hay libros que coincidan con el filtro.</p>` : slice.map(b => {
                 const avail = isAvailable(b);
                 return `
                   <div class="book-card">
@@ -811,8 +988,63 @@
                 `;
               }).join("")}
             </div>
+            <div id="privPagination" class="pagination">${renderPaginationHtml(matched.length, state.privPage, pageSize, "priv")}</div>
           </div>
         `;
+
+        const searchEl = document.getElementById("privSearch");
+        searchEl.addEventListener("input", debounce(e => {
+          catalogFilters.priv.q = e.target.value;
+          state.privPage = 1;
+          renderPrivate(user);
+          const ref = document.getElementById("privSearch");
+          if (ref) { ref.focus(); ref.setSelectionRange(ref.value.length, ref.value.length); }
+        }, 120));
+
+        document.getElementById("privGenre").addEventListener("change", e => {
+          catalogFilters.priv.genre = e.target.value;
+          state.privPage = 1;
+          renderPrivate(user);
+        });
+        document.getElementById("privLibrary").addEventListener("change", e => {
+          catalogFilters.priv.library = e.target.value;
+          state.privPage = 1;
+          renderPrivate(user);
+        });
+        document.getElementById("privOnlyNew").addEventListener("click", () => {
+          catalogFilters.priv.onlyNew = !catalogFilters.priv.onlyNew;
+          state.privPage = 1;
+          renderPrivate(user);
+        });
+        document.getElementById("privOnlyAvail").addEventListener("click", () => {
+          state.pubOnlyAvail = !state.pubOnlyAvail;
+          state.privPage = 1;
+          renderPrivate(user);
+        });
+        const clearPriv = document.getElementById("privClearFilters");
+        if (clearPriv) {
+          clearPriv.addEventListener("click", () => {
+            catalogFilters.priv = { q: "", genre: "", library: "", onlyNew: false };
+            state.pubOnlyAvail = false;
+            state.privPage = 1;
+            renderPrivate(user);
+          });
+        }
+        const privPag = document.getElementById("privPagination");
+        privPag.addEventListener("click", e => {
+          const btn = e.target.closest("[data-page]");
+          if (!btn) return;
+          const [, p] = btn.dataset.page.split(":");
+          state.privPage = Number(p) || 1;
+          renderPrivate(user);
+        });
+        privPag.addEventListener("change", e => {
+          const sel = e.target.closest("[data-pagesize]");
+          if (!sel) return;
+          state.pageSize = Number(sel.value) || 24;
+          state.privPage = 1;
+          renderPrivate(user);
+        });
       }
 
       if (state.activeTab === "perfil") {
@@ -880,7 +1112,7 @@
               </div>
             </form>
             <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
-            ${!myBooks.length ? `<p class="muted">No tienes libros en tu biblioteca.</p>` : myBooks.map(b => `
+            ${!myBooks.length ? `<p class="muted">No tienes libros en tu biblioteca.</p>` : myBooks.slice(0, 100).map(b => `
               <div class="row-item">
                 <div>
                   <strong>${esc(b.title)}</strong> <span class="badge ${b.active ? "ok" : "out"}">${b.active ? "Alta" : "Baja"}</span>
@@ -894,6 +1126,7 @@
                 </div>
               </div>
             `).join("")}
+            ${myBooks.length > 100 ? `<p class="muted">Mostrando los primeros 100 de ${myBooks.length} libros.</p>` : ""}
           </div>
         `;
 
@@ -910,6 +1143,7 @@
             active: true,
             isNew: true
           });
+          invalidateBookIndex();
           saveState();
           e.target.reset();
           render();
@@ -963,6 +1197,7 @@
     };
     window.__deleteBook = id => {
       state.books = state.books.filter(x => x.id !== id);
+      invalidateBookIndex();
       saveState(); render();
     };
     window.__decideLib = (username, accept) => {
