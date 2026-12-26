@@ -1,43 +1,75 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BiblioApp — Catálogo, Préstamos y Roles</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-      --primary-ink: #082f49;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --border: rgba(148, 163, 184, 0.2);
+    :root,
+    :root[data-theme="dark"] {
+      --bg: #111318;
+      --bg-grad: radial-gradient(circle at top, #1d2433 0%, #111318 60%);
+      --surface: #1a1f2b;
+      --surface-2: #141822;
+      --modal-bg: #191f2c;
+      --backdrop: rgba(8, 10, 15, 0.72);
+      --text: #f3f0e8;
+      --muted: #a6adbc;
+      --primary: #c89b54;
+      --primary-ink: #161108;
+      --success-bg: rgba(46, 160, 108, 0.18);
+      --success-text: #8ce0b6;
+      --warn-bg: rgba(217, 155, 56, 0.18);
+      --warn-text: #f2cf88;
+      --danger-bg: rgba(214, 78, 78, 0.18);
+      --danger-text: #f5a3a3;
+      --border: rgba(243, 240, 232, 0.14);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f2e9;
+      --bg-grad: radial-gradient(circle at top, #ebe3d3 0%, #f6f2e9 65%);
+      --surface: #fffdf8;
+      --surface-2: #f1ebe0;
+      --modal-bg: #fffdf8;
+      --backdrop: rgba(34, 28, 20, 0.45);
+      --text: #1f1b16;
+      --muted: #655d52;
+      --primary: #8c5a1e;
+      --primary-ink: #fffdf8;
+      --success-bg: rgba(28, 128, 82, 0.13);
+      --success-text: #166541;
+      --warn-bg: rgba(161, 105, 18, 0.15);
+      --warn-text: #7c4d08;
+      --danger-bg: rgba(176, 44, 44, 0.13);
+      --danger-text: #991b1b;
+      --border: rgba(31, 27, 22, 0.15);
+      --shadow: 0 14px 32px rgba(31, 27, 22, 0.1);
     }
 
     * { box-sizing: border-box; }
+    html, body, button, input, select, textarea {
+      font-family: "Calisto MT", "Book Antiqua", Palatino, Georgia, serif;
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172554, var(--bg) 55%);
+      background: var(--bg-grad);
       color: var(--text);
       min-height: 100vh;
       padding-top: 92px;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* Header flotante público (fuera de sesión) */
+    /* Header flotante público */
     .floating-header {
       position: fixed;
       top: 16px;
       left: 50%;
       transform: translateX(-50%);
       width: min(1120px, calc(100% - 32px));
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(14px);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 10px 18px;
@@ -46,19 +78,18 @@
       justify-content: space-between;
       gap: 12px;
       z-index: 120;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--shadow);
     }
     .floating-header.hidden { display: none; }
 
-    /* Panel superior privado (en sesión) */
+    /* Panel superior privado */
     .top-nav {
       position: fixed;
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
       width: min(1120px, calc(100% - 32px));
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(14px);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 10px 16px;
@@ -68,7 +99,7 @@
       justify-content: space-between;
       gap: 10px;
       z-index: 120;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--shadow);
     }
     .top-nav.hidden { display: none; }
     .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -78,34 +109,45 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.3px;
+      font-size: 1.05rem;
     }
-    .brand-dot {
+    .brand-mark {
       width: 10px;
       height: 10px;
-      border-radius: 50%;
+      border-radius: 2px;
+      transform: rotate(45deg);
       background: var(--primary);
-      box-shadow: 0 0 12px var(--primary);
     }
 
     button, select {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--text);
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
       cursor: pointer;
-      font-weight: 600;
-      font-size: 0.88rem;
-      transition: transform 0.12s ease, background 0.15s ease;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
     button:hover:not(:disabled) { transform: translateY(-1px); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.primary { background: var(--primary); color: var(--primary-ink); border-color: transparent; }
-    button.success { background: var(--success); color: #052e16; border-color: transparent; }
-    button.warning { background: rgba(245, 158, 11, 0.18); color: #fde68a; border-color: rgba(245, 158, 11, 0.45); }
-    button.danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
-    button.active { outline: 2px solid var(--primary); background: rgba(56, 189, 248, 0.18); }
+    button.success { background: var(--success-bg); color: var(--success-text); border-color: transparent; }
+    button.warning { background: var(--warn-bg); color: var(--warn-text); }
+    button.danger { background: var(--danger-bg); color: var(--danger-text); }
+    button.active { outline: 2px solid var(--primary); }
+    button.icon-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      line-height: 1;
+    }
 
     .container {
       width: min(1120px, calc(100% - 32px));
@@ -113,32 +155,32 @@
     }
 
     .card {
-      background: rgba(30, 41, 59, 0.88);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow);
       margin-bottom: 20px;
     }
 
-    h2, h3 { margin-top: 0; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
+    h2, h3 { margin-top: 0; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.94rem; }
 
     label {
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       color: var(--muted);
       margin-bottom: 6px;
     }
     input[type="text"], input[type="password"], input[type="email"], input[type="number"], select.field {
       width: 100%;
       padding: 10px 13px;
-      border-radius: 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       margin-bottom: 12px;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
     }
 
     .filters {
@@ -160,7 +202,7 @@
     .book-card {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 12px;
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -172,27 +214,26 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.35px;
+      letter-spacing: 0.25px;
     }
-    .badge.ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-    .badge.out { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-    .badge.genre { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
-    .badge.pending { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
-    .badge.role-usuario { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
-    .badge.role-biblioteca { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-    .badge.role-admin { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .badge.ok { background: var(--success-bg); color: var(--success-text); }
+    .badge.out { background: var(--danger-bg); color: var(--danger-text); }
+    .badge.genre { background: var(--warn-bg); color: var(--warn-text); }
+    .badge.pending { background: var(--warn-bg); color: var(--warn-text); }
+    .badge.role-usuario { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .badge.role-biblioteca { background: var(--success-bg); color: var(--success-text); }
+    .badge.role-admin { background: var(--warn-bg); color: var(--warn-text); }
 
-    /* Ventanita modal de login / registro */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(6px);
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -204,16 +245,11 @@
     .modal-box {
       position: relative;
       width: min(430px, 100%);
-      background: #162033;
+      background: var(--modal-bg);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 18px;
       padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      animation: popIn 0.14s ease-out;
-    }
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      box-shadow: var(--shadow);
     }
     .modal-close {
       position: absolute;
@@ -222,9 +258,7 @@
       width: 34px;
       height: 34px;
       padding: 0;
-      border-radius: 999px;
-      font-size: 1.1rem;
-      line-height: 1;
+      font-size: 1.15rem;
     }
 
     .checkbox-row {
@@ -233,13 +267,13 @@
       gap: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 12px;
       margin-bottom: 14px;
     }
     .checkbox-row input { margin-top: 3px; }
 
-    .switch-link { margin-top: 14px; text-align: center; font-size: 0.9rem; color: var(--muted); }
+    .switch-link { margin-top: 14px; text-align: center; font-size: 0.92rem; color: var(--muted); }
     .link-btn {
       background: none; border: none; padding: 0 2px;
       color: var(--primary); text-decoration: underline; border-radius: 0;
@@ -247,15 +281,15 @@
     .link-btn:hover { transform: none; }
 
     .msg {
-      margin-top: 10px; padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; display: none;
+      margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; display: none;
     }
     .msg.show { display: block; }
-    .msg.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #bbf7d0; }
-    .msg.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; }
+    .msg.ok { background: var(--success-bg); color: var(--success-text); }
+    .msg.err { background: var(--danger-bg); color: var(--danger-text); }
 
     .row-item {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 14px; border-radius: 14px;
+      gap: 12px; padding: 14px; border-radius: 12px;
       background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 10px;
     }
     .actions-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -265,19 +299,22 @@
   </style>
 </head>
 <body>
-  <!-- Header flotante público (fuera de sesión) -->
+  <!-- Header flotante público -->
   <header id="floatingHeader" class="floating-header">
     <div class="brand">
-      <span class="brand-dot"></span>
+      <span class="brand-mark"></span>
       <span>BiblioApp</span>
     </div>
-    <button id="openLoginBtn" class="primary" type="button">Iniciar sesión</button>
+    <div class="actions-inline">
+      <button id="themeBtnPublic" class="icon-btn" type="button" title="Cambiar a tema claro" aria-label="Cambiar a tema claro">☀</button>
+      <button id="openLoginBtn" class="primary" type="button">Iniciar sesión</button>
+    </div>
   </header>
 
-  <!-- Panel superior privado (en sesión) -->
+  <!-- Panel superior privado -->
   <nav id="topNav" class="top-nav hidden">
     <div class="brand">
-      <span class="brand-dot"></span>
+      <span class="brand-mark"></span>
       <span id="navUserLabel">BiblioApp</span>
       <span id="navRoleBadge" class="badge"></span>
     </div>
@@ -285,7 +322,6 @@
   </nav>
 
   <main class="container">
-    <!-- VISTA PÚBLICA: Solo buscador/catálogo -->
     <section id="publicView">
       <div class="card">
         <h2>Explorar catálogo y bibliotecas</h2>
@@ -300,21 +336,19 @@
       </div>
     </section>
 
-    <!-- VISTA PRIVADA -->
     <section id="privateView" style="display:none;">
       <div id="privateContent"></div>
     </section>
   </main>
 
-  <!-- Ventanita modal de Iniciar sesión / Crear cuenta -->
+  <!-- Ventanita modal -->
   <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-box">
       <button id="closeModalBtn" class="modal-close" type="button" aria-label="Cerrar">×</button>
 
-      <!-- Ventana 1: Iniciar sesión -->
       <div id="loginBox">
         <h2>Iniciar sesión</h2>
-        <p class="muted">El rol se asigna automáticamente (admin: <code>admin</code> / <code>admin</code>).</p>
+
         <form id="loginForm">
           <label for="loginUser">Usuario</label>
           <input id="loginUser" type="text" required autocomplete="username" />
@@ -329,10 +363,8 @@
         </p>
       </div>
 
-      <!-- Ventana 2: Crear cuenta -->
       <div id="registerBox" style="display:none;">
         <h2>Crear cuenta</h2>
-        <p class="muted">Por defecto se crea como <strong>usuario</strong>.</p>
         <form id="registerForm">
           <label for="regUser">Usuario</label>
           <input id="regUser" type="text" required autocomplete="username" />
@@ -344,7 +376,6 @@
             <input id="wantsLibrary" type="checkbox" />
             <label for="wantsLibrary" style="margin:0;color:var(--text);cursor:pointer;">
               ¿Quieres darte de alta como <strong>biblioteca</strong>?
-              <span class="muted" style="display:block;">Enviará una solicitud al administrador para aprobarla.</span>
             </label>
           </div>
           <button class="primary" type="submit" style="width:100%;">Registrarse</button>
@@ -359,7 +390,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "biblio_app_v3";
+    const STORAGE_KEY = "biblio_app_v4";
+    const THEME_KEY = "biblio_app_theme";
 
     const seedState = {
       sessionUser: null,
@@ -378,6 +410,36 @@
       ],
       loans: []
     };
+
+    function getTheme() {
+      return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      const isDark = theme === "dark";
+      const symbol = isDark ? "☀" : "☾";
+      const label = isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+
+      const pubBtn = document.getElementById("themeBtnPublic");
+      pubBtn.textContent = symbol;
+      pubBtn.title = label;
+      pubBtn.setAttribute("aria-label", label);
+
+      const navBtn = document.getElementById("themeBtnNav");
+      if (navBtn) {
+        navBtn.textContent = symbol;
+        navBtn.title = label;
+        navBtn.setAttribute("aria-label", label);
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(getTheme() === "dark" ? "light" : "dark");
+    }
+
+    document.getElementById("themeBtnPublic").addEventListener("click", toggleTheme);
 
     function loadState() {
       try {
@@ -398,14 +460,12 @@
     }
 
     let state = loadState();
-    let modalScreen = "login";
 
     const authModal = document.getElementById("authModal");
     const loginBox = document.getElementById("loginBox");
     const registerBox = document.getElementById("registerBox");
 
     function openModal(screen = "login") {
-      modalScreen = screen;
       loginBox.style.display = screen === "login" ? "block" : "none";
       registerBox.style.display = screen === "register" ? "block" : "none";
       document.getElementById("loginMsg").className = "msg";
@@ -435,7 +495,6 @@
       el.className = `msg show ${ok ? "ok" : "err"}`;
     }
 
-    // Filtros públicos
     ["pubSearch", "pubGenre", "pubLibrary"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderPublicBooks);
       document.getElementById(id).addEventListener("change", renderPublicBooks);
@@ -487,7 +546,7 @@
               <div class="book-meta">
                 <span class="badge genre">${esc(b.genre)}</span>
                 <span class="badge ${avail ? "ok" : "out"}">${avail ? "Disponible" : "No disponible"}</span>
-                <span class="badge" style="background:rgba(148,163,184,0.16);color:#e2e8f0;">Stock: ${b.stock}</span>
+                <span class="badge role-usuario">Stock: ${b.stock}</span>
               </div>
             </div>
           </div>
@@ -495,7 +554,6 @@
       }).join("");
     }
 
-    // Login / Registro en modal
     document.getElementById("loginForm").addEventListener("submit", e => {
       e.preventDefault();
       const username = document.getElementById("loginUser").value.trim();
@@ -535,7 +593,6 @@
         : "Cuenta creada como usuario. Ya puedes iniciar sesión.", true);
     });
 
-    // Préstamos
     function borrowBook(bookId, user) {
       const book = state.books.find(b => b.id === bookId);
       if (!book || !isAvailable(book)) return;
@@ -581,14 +638,21 @@
       const tabs = getTabsForRole(user.role);
       if (!tabs.some(t => t.id === state.activeTab)) state.activeTab = "novedades";
 
+      const isDark = getTheme() === "dark";
+      const symbol = isDark ? "☀" : "☾";
+      const label = isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+
       const navTabs = document.getElementById("navTabs");
       navTabs.innerHTML = tabs.map(t =>
         `<button class="${state.activeTab === t.id ? "active" : ""}" data-tab="${t.id}" type="button">${t.label}</button>`
-      ).join("") + `<button id="logoutBtn" class="danger" type="button">Cerrar sesión</button>`;
+      ).join("") +
+        `<button id="themeBtnNav" class="icon-btn" type="button" title="${label}" aria-label="${label}">${symbol}</button>` +
+        `<button id="logoutBtn" class="danger" type="button">Cerrar sesión</button>`;
 
       navTabs.querySelectorAll("[data-tab]").forEach(btn => {
         btn.addEventListener("click", () => { state.activeTab = btn.dataset.tab; saveState(); render(); });
       });
+      document.getElementById("themeBtnNav").addEventListener("click", toggleTheme);
       document.getElementById("logoutBtn").addEventListener("click", () => {
         state.sessionUser = null;
         saveState();
@@ -620,7 +684,7 @@
                         ${b.isNew ? `<span class="badge ok">Novedad</span>` : ""}
                         <span class="badge genre">${esc(b.genre)}</span>
                         <span class="badge ${avail ? "ok" : "out"}">${avail ? "Disponible" : "No disponible"}</span>
-                        <span class="badge" style="background:rgba(148,163,184,0.16);color:#e2e8f0;">Stock: ${b.stock}</span>
+                        <span class="badge role-usuario">Stock: ${b.stock}</span>
                       </div>
                     </div>
                     <button class="primary" ${avail ? "" : "disabled"} onclick="window.__borrow('${b.id}')">
@@ -798,6 +862,7 @@
     };
 
     function render() {
+      applyTheme(getTheme());
       const user = state.users.find(u => u.username === state.sessionUser);
       const floatingHeader = document.getElementById("floatingHeader");
       const topNav = document.getElementById("topNav");
