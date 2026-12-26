@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiblioApp — Acceso y Roles</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-ink: #082f49;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-top: 96px;
+    }
+
+    /* Header flotante (solo visible fuera de sesión iniciada) */
+    .floating-header {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(940px, calc(100% - 32px));
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 100;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+    .floating-header.hidden { display: none; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary);
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: transparent;
+    }
+    button.success {
+      background: var(--success);
+      color: #052e16;
+      border-color: transparent;
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .container {
+      width: min(520px, calc(100% - 32px));
+      margin: 0 auto 48px;
+    }
+    .container.wide {
+      width: min(940px, calc(100% - 32px));
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    h2, h3 { margin-top: 0; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .checkbox-row input { margin-top: 3px; }
+
+    .switch-link {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0 2px;
+      color: var(--primary);
+      text-decoration: underline;
+      font-weight: 600;
+      border-radius: 0;
+    }
+    .link-btn:hover { transform: none; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge.usuario { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .badge.biblioteca { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge.admin { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge.pending { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #bbf7d0; }
+    .msg.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; }
+
+    .session-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .request-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .actions-inline { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <!-- Header flotante: visible siempre que NO haya sesión iniciada -->
+  <header id="floatingHeader" class="floating-header">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>BiblioApp</span>
+    </div>
+    <button id="headerAuthBtn" class="primary" type="button">Iniciar sesión</button>
+  </header>
+
+  <main id="mainContainer" class="container">
+    <!-- Ventana 1 (por defecto): Iniciar sesión -->
+    <section id="loginCard" class="card">
+      <h2>Iniciar sesión</h2>
+      <p class="muted">El acceso se asigna automáticamente según tu cuenta (admin: <code>admin</code> / <code>admin</code>).</p>
+      <form id="loginForm">
+        <label for="loginUser">Usuario</label>
+        <input id="loginUser" type="text" required autocomplete="username" />
+
+        <label for="loginPass">Contraseña</label>
+        <input id="loginPass" type="password" required autocomplete="current-password" />
+
+        <button class="primary" type="submit" style="width: 100%;">Entrar</button>
+      </form>
+      <div id="loginMsg" class="msg"></div>
+
+      <p class="switch-link">
+        ¿No tienes cuenta?
+        <button id="goRegisterBtn" class="link-btn" type="button">Crear cuenta</button>
+      </p>
+    </section>
+
+    <!-- Ventana 2: Crear cuenta -->
+    <section id="registerCard" class="card" style="display: none;">
+      <h2>Crear cuenta</h2>
+      <p class="muted">Por defecto se crea como <strong>usuario</strong>.</p>
+      <form id="registerForm">
+        <label for="regUser">Usuario</label>
+        <input id="regUser" type="text" required autocomplete="username" />
+
+        <label for="regPass">Contraseña</label>
+        <input id="regPass" type="password" required autocomplete="new-password" />
+
+        <label for="regLibraryName">Nombre de biblioteca (si solicitas alta)</label>
+        <input id="regLibraryName" type="text" placeholder="Ej. Biblioteca Central" />
+
+        <div class="checkbox-row">
+          <input id="wantsLibrary" type="checkbox" />
+          <label for="wantsLibrary" style="margin: 0; color: var(--text); cursor: pointer;">
+            ¿Quieres darte de alta como <strong>biblioteca</strong>?
+            <span class="muted" style="display: block;">Enviará una solicitud al administrador; al aceptarla, tu cuenta pasará a biblioteca.</span>
+          </label>
+        </div>
+
+        <button class="primary" type="submit" style="width: 100%;">Registrarse</button>
+      </form>
+      <div id="registerMsg" class="msg"></div>
+
+      <p class="switch-link">
+        ¿Ya tienes cuenta?
+        <button id="goLoginBtn" class="link-btn" type="button">Iniciar sesión</button>
+      </p>
+    </section>
+
+    <!-- Vista privada (sesión iniciada) -->
+    <section id="appView" class="card" style="display: none;">
+      <div class="session-top">
+        <div>
+          <h2 id="welcomeTitle" style="margin-bottom: 6px;">Panel</h2>
+          <span id="roleBadge" class="badge"></span>
+          <span id="pendingNote" class="muted" style="margin-left: 8px;"></span>
+        </div>
+        <button id="logoutBtn" class="danger" type="button">Cerrar sesión</button>
+      </div>
+
+      <div id="roleContent"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "biblio_app_state_v1";
+
+    const defaultState = {
+      users: [
+        { username: "admin", password: "admin", role: "admin", libraryRequest: null }
+      ],
+      sessionUser: null,
+      authScreen: "login" // "login" | "register"
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        const hasAdmin = parsed.users?.some(u => u.username === "admin");
+        if (!hasAdmin) parsed.users = [...defaultState.users, ...(parsed.users || [])];
+        parsed.authScreen = parsed.authScreen === "register" ? "register" : "login";
+        return parsed;
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    const floatingHeader = document.getElementById("floatingHeader");
+    const headerAuthBtn = document.getElementById("headerAuthBtn");
+    const mainContainer = document.getElementById("mainContainer");
+    const loginCard = document.getElementById("loginCard");
+    const registerCard = document.getElementById("registerCard");
+    const appView = document.getElementById("appView");
+
+    function setAuthScreen(screen) {
+      state.authScreen = screen === "register" ? "register" : "login";
+      saveState();
+      render();
+    }
+
+    headerAuthBtn.addEventListener("click", () => {
+      setAuthScreen(state.authScreen === "login" ? "register" : "login");
+    });
+    document.getElementById("goRegisterBtn").addEventListener("click", () => setAuthScreen("register"));
+    document.getElementById("goLoginBtn").addEventListener("click", () => setAuthScreen("login"));
+
+    function setMsg(el, text, ok = true) {
+      el.textContent = text;
+      el.className = `msg show ${ok ? "ok" : "err"}`;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const msg = document.getElementById("loginMsg");
+
+      const user = state.users.find(u => u.username === username && u.password === password);
+      if (!user) {
+        setMsg(msg, "Usuario o contraseña incorrectos.", false);
+        return;
+      }
+
+      state.sessionUser = user.username;
+      saveState();
+      e.target.reset();
+      msg.className = "msg";
+      render();
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const username = document.getElementById("regUser").value.trim();
+      const password = document.getElementById("regPass").value;
+      const wantsLibrary = document.getElementById("wantsLibrary").checked;
+      const libraryName = document.getElementById("regLibraryName").value.trim() || `Biblioteca de ${username}`;
+      const msg = document.getElementById("registerMsg");
+
+      if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        setMsg(msg, "Ese nombre de usuario ya existe.", false);
+        return;
+      }
+
+      state.users.push({
+        username,
+        password,
+        role: "usuario",
+        libraryRequest: wantsLibrary
+          ? { status: "pending", libraryName, createdAt: new Date().toISOString() }
+          : null
+      });
+      saveState();
+      e.target.reset();
+
+      setMsg(
+        msg,
+        wantsLibrary
+          ? "Cuenta creada como usuario y solicitud de biblioteca enviada al administrador."
+          : "Cuenta creada como usuario. Ya puedes iniciar sesión.",
+        true
+      );
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      state.sessionUser = null;
+      state.authScreen = "login";
+      saveState();
+      render();
+    });
+
+    function approveLibrary(username) {
+      const user = state.users.find(u => u.username === username);
+      if (!user || !user.libraryRequest) return;
+      user.role = "biblioteca";
+      user.libraryRequest.status = "approved";
+      saveState();
+      render();
+    }
+
+    function rejectLibrary(username) {
+      const user = state.users.find(u => u.username === username);
+      if (!user || !user.libraryRequest) return;
+      user.libraryRequest.status = "rejected";
+      saveState();
+      render();
+    }
+
+    function renderAdminPanel(roleContent) {
+      const pending = state.users.filter(u => u.libraryRequest?.status === "pending");
+      const allUsers = state.users;
+
+      roleContent.innerHTML = `
+        <h3>Solicitudes de alta como biblioteca (${pending.length} pendientes)</h3>
+        ${
+          pending.length === 0
+            ? `<p class="muted">No hay solicitudes pendientes en este momento.</p>`
+            : pending.map(u => `
+              <div class="request-item">
+                <div>
+                  <strong>${u.username}</strong> — <span class="muted">${u.libraryRequest.libraryName}</span>
+                  <div><span class="badge pending">Pendiente</span></div>
+                </div>
+                <div class="actions-inline">
+                  <button class="success" onclick="approveLibrary('${u.username}')">Aceptar</button>
+                  <button class="danger" onclick="rejectLibrary('${u.username}')">Rechazar</button>
+                </div>
+              </div>
+            `).join("")
+        }
+
+        <h3 style="margin-top: 24px;">Usuarios registrados</h3>
+        ${allUsers.map(u => `
+          <div class="request-item">
+            <div>
+              <strong>${u.username}</strong>
+              ${u.libraryRequest ? `<span class="muted">(${u.libraryRequest.libraryName} · ${u.libraryRequest.status})</span>` : ""}
+            </div>
+            <span class="badge ${u.role}">${u.role}</span>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function render() {
+      const currentUser = state.users.find(u => u.username === state.sessionUser);
+
+      if (!currentUser) {
+        floatingHeader.classList.remove("hidden");
+        mainContainer.classList.remove("wide");
+        appView.style.display = "none";
+
+        const isRegister = state.authScreen === "register";
+        loginCard.style.display = isRegister ? "none" : "block";
+        registerCard.style.display = isRegister ? "block" : "none";
+        headerAuthBtn.textContent = isRegister ? "Iniciar sesión" : "Crear cuenta";
+        return;
+      }
+
+      floatingHeader.classList.add("hidden");
+      mainContainer.classList.add("wide");
+      loginCard.style.display = "none";
+      registerCard.style.display = "none";
+      appView.style.display = "block";
+
+      document.getElementById("welcomeTitle").textContent = `Hola, ${currentUser.username}`;
+      const badge = document.getElementById("roleBadge");
+      badge.textContent = currentUser.role;
+      badge.className = `badge ${currentUser.role}`;
+
+      const pendingNote = document.getElementById("pendingNote");
+      if (currentUser.libraryRequest?.status === "pending") {
+        pendingNote.textContent = "· Solicitud de biblioteca pendiente de aprobación del admin";
+      } else if (currentUser.libraryRequest?.status === "rejected") {
+        pendingNote.textContent = "· Solicitud de biblioteca rechazada";
+      } else {
+        pendingNote.textContent = "";
+      }
+
+      const roleContent = document.getElementById("roleContent");
+      if (currentUser.role === "admin") {
+        renderAdminPanel(roleContent);
+      } else if (currentUser.role === "biblioteca") {
+        roleContent.innerHTML = `
+          <h3>Panel de Biblioteca</h3>
+          <p class="muted">Tu alta como <strong>${currentUser.libraryRequest?.libraryName || "Biblioteca"}</strong> fue aprobada por el administrador.</p>
+        `;
+      } else {
+        roleContent.innerHTML = `
+          <h3>Panel de Usuario</h3>
+          <p class="muted">Estás navegando con cuenta estándar de <strong>usuario</strong>.</p>
+        `;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
