@@ -489,7 +489,9 @@
       </div>
 
       <div id="floatingHeader" class="top-bar">
-        <span class="muted" style="margin:0;">Catálogo abierto de bibliotecas</span>
+        <div class="nav-tabs">
+          <button id="pubNovedadesBtn" class="active" type="button">Novedades</button>
+        </div>
         <div class="nav-account">
           <button id="themeBtnPublic" class="icon-btn" type="button" title="Cambiar a tema claro" aria-label="Cambiar a tema claro">☀</button>
           <button id="openLoginBtn" class="primary" type="button">Iniciar sesión</button>
@@ -514,12 +516,14 @@
     <section id="publicView">
       <div class="card">
         <h2>Explorar catálogo y bibliotecas</h2>
-        <p class="muted">Consulta libros y bibliotecas sin registrarte. Haz clic en el nombre de una biblioteca para ver su ficha. Disponible cuando hay más de 1 copia en stock.</p>
         <div class="filters">
           <input id="pubSearch" class="field" style="margin:0" type="text" placeholder="Buscar por título, autor, género o biblioteca..." />
           <select id="pubGenre" class="field" style="margin:0"></select>
           <select id="pubLibrary" class="field" style="margin:0"></select>
-          <button id="pubOnlyAvail" type="button">Solo disponibles (&gt;1)</button>
+          <div class="actions-inline">
+            <button id="pubOnlyNew" type="button">Novedades</button>
+            <button id="pubOnlyAvail" type="button">Solo disponibles (&gt;1)</button>
+          </div>
         </div>
         <div id="pubCatalogBar" class="catalog-bar"></div>
         <div id="publicBooksGrid" class="grid-books"></div>
@@ -727,9 +731,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        // Evita romper el flujo si localStorage se llena con catálogos enormes
-      }
+      } catch {}
     }
 
     let state = loadState();
@@ -759,22 +761,39 @@
       };
     }
 
-    document.getElementById("brandHomeBtn").addEventListener("click", () => {
+    function resetPublicFilters() {
+      catalogFilters.pub = { q: "", genre: "", library: "", onlyNew: false };
+      state.pubOnlyAvail = false;
+      state.pubPage = 1;
+      const searchEl = document.getElementById("pubSearch");
+      if (searchEl) searchEl.value = "";
+      const newBtn = document.getElementById("pubOnlyNew");
+      if (newBtn) newBtn.classList.remove("active");
+      const availBtn = document.getElementById("pubOnlyAvail");
+      if (availBtn) availBtn.classList.remove("active");
+    }
+
+    function resetPrivateFilters() {
+      catalogFilters.priv = { q: "", genre: "", library: "", onlyNew: false };
+      state.pubOnlyAvail = false;
+      state.privPage = 1;
+    }
+
+    function goToMainHome() {
       const user = state.users.find(u => u.username === state.sessionUser);
       if (user) {
         state.activeTab = "novedades";
-        state.privPage = 1;
+        resetPrivateFilters();
         render();
       } else {
-        catalogFilters.pub = { q: "", genre: "", library: "", onlyNew: false };
-        state.pubOnlyAvail = false;
-        state.pubPage = 1;
-        document.getElementById("pubSearch").value = "";
-        document.getElementById("pubOnlyAvail").classList.remove("active");
+        resetPublicFilters();
         renderPublicBooks();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+    }
+
+    document.getElementById("brandHomeBtn").addEventListener("click", goToMainHome);
+    document.getElementById("pubNovedadesBtn").addEventListener("click", goToMainHome);
 
     const authModal = document.getElementById("authModal");
     const loginBox = document.getElementById("loginBox");
@@ -981,6 +1000,12 @@
       state.pubPage = 1;
       renderPublicBooks();
     });
+    document.getElementById("pubOnlyNew").addEventListener("click", e => {
+      catalogFilters.pub.onlyNew = !catalogFilters.pub.onlyNew;
+      state.pubPage = 1;
+      e.target.classList.toggle("active", catalogFilters.pub.onlyNew);
+      renderPublicBooks();
+    });
     document.getElementById("pubOnlyAvail").addEventListener("click", e => {
       state.pubOnlyAvail = !state.pubOnlyAvail;
       state.pubPage = 1;
@@ -1011,13 +1036,17 @@
         q: catalogFilters.pub.q,
         genre: catalogFilters.pub.genre,
         library: catalogFilters.pub.library,
-        onlyAvail: state.pubOnlyAvail
+        onlyAvail: state.pubOnlyAvail,
+        onlyNew: catalogFilters.pub.onlyNew
       });
 
       genreSel.innerHTML = `<option value="">Todos los géneros</option>` + genres.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
       libSel.innerHTML = `<option value="">Todas las bibliotecas</option>` + libraries.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
       if (genres.includes(catalogFilters.pub.genre)) genreSel.value = catalogFilters.pub.genre;
       if (libraries.includes(catalogFilters.pub.library)) libSel.value = catalogFilters.pub.library;
+
+      document.getElementById("pubOnlyNew").classList.toggle("active", catalogFilters.pub.onlyNew);
+      document.getElementById("pubOnlyAvail").classList.toggle("active", state.pubOnlyAvail);
 
       const pageSize = state.pageSize || 24;
       const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
@@ -1026,18 +1055,14 @@
 
       document.getElementById("pubCatalogBar").innerHTML = `
         <span class="muted"><strong>${matched.length}</strong> resultados en el catálogo</span>
-        ${(catalogFilters.pub.q || catalogFilters.pub.genre || catalogFilters.pub.library || state.pubOnlyAvail)
+        ${(catalogFilters.pub.q || catalogFilters.pub.genre || catalogFilters.pub.library || catalogFilters.pub.onlyNew || state.pubOnlyAvail)
           ? `<button type="button" id="clearPubFiltersBtn">Limpiar filtros</button>`
           : ""}
       `;
       const clearBtn = document.getElementById("clearPubFiltersBtn");
       if (clearBtn) {
         clearBtn.addEventListener("click", () => {
-          catalogFilters.pub = { q: "", genre: "", library: "", onlyNew: false };
-          state.pubOnlyAvail = false;
-          state.pubPage = 1;
-          document.getElementById("pubSearch").value = "";
-          document.getElementById("pubOnlyAvail").classList.remove("active");
+          resetPublicFilters();
           renderPublicBooks();
         });
       }
@@ -1060,6 +1085,9 @@
                   <span class="badge role-usuario">Stock: ${b.stock}</span>
                 </div>
               </div>
+              <button class="primary" ${avail ? "" : "disabled"} onclick="window.__borrow('${b.id}')">
+                ${avail ? "Pedir prestado" : "Sin stock extra"}
+              </button>
             </div>
           `;
         }).join("");
@@ -1077,7 +1105,7 @@
       if (!user) return setMsg(msg, "Usuario o contraseña incorrectos.", false);
       state.sessionUser = user.username;
       state.activeTab = "novedades";
-      state.privPage = 1;
+      resetPrivateFilters();
       saveState();
       e.target.reset();
       closeModal();
@@ -1176,8 +1204,13 @@
 
       navTabs.querySelectorAll("[data-tab]").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.activeTab = btn.dataset.tab;
-          state.privPage = 1;
+          const nextTab = btn.dataset.tab;
+          state.activeTab = nextTab;
+          if (nextTab === "novedades") {
+            resetPrivateFilters();
+          } else {
+            state.privPage = 1;
+          }
           render();
         });
       });
@@ -1287,9 +1320,7 @@
         const clearPriv = document.getElementById("privClearFilters");
         if (clearPriv) {
           clearPriv.addEventListener("click", () => {
-            catalogFilters.priv = { q: "", genre: "", library: "", onlyNew: false };
-            state.pubOnlyAvail = false;
-            state.privPage = 1;
+            resetPrivateFilters();
             renderPrivate(user);
           });
         }
@@ -1496,7 +1527,11 @@
 
     window.__borrow = id => {
       const user = state.users.find(u => u.username === state.sessionUser);
-      if (user) borrowBook(id, user);
+      if (!user) {
+        openModal("register");
+        return;
+      }
+      borrowBook(id, user);
     };
     window.__returnLoan = id => returnLoan(id);
     window.__stock = (id, delta) => {
