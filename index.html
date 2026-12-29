@@ -77,7 +77,6 @@
       transition: background 0.25s ease, color 0.2s ease;
     }
 
-    /* Tarjeta fija/estática arriba sin franja lateral ni rayas */
     .site-header {
       position: fixed;
       top: clamp(10px, 1.6vw, 18px);
@@ -282,7 +281,7 @@
       color: var(--muted);
       margin-bottom: 6px;
     }
-    input[type="text"], input[type="password"], input[type="email"], input[type="number"], select.field {
+    input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="url"], select.field {
       width: 100%;
       padding: 10px 13px;
       border-radius: 10px;
@@ -342,6 +341,20 @@
     }
     .book-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 
+    .lib-link-btn {
+      display: inline;
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--lilac);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      border-radius: 0;
+      font-size: inherit;
+    }
+    .lib-link-btn:hover { transform: none; opacity: 0.9; }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -374,7 +387,7 @@
 
     .modal-box {
       position: relative;
-      width: min(440px, 100%);
+      width: min(460px, 100%);
       background: var(--modal-bg);
       border: 1px solid var(--border-strong);
       border-radius: 16px;
@@ -405,6 +418,14 @@
     }
     .checkbox-row input { margin-top: 3px; flex-shrink: 0; }
 
+    .lib-fields-box {
+      background: color-mix(in srgb, var(--surface-2) 75%, transparent);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
     .switch-link { margin-top: 14px; text-align: center; font-size: 0.92rem; color: var(--muted); }
     .link-btn {
       background: none; border: none; padding: 0 2px;
@@ -427,6 +448,21 @@
     .actions-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .form-grid-3 {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;
+    }
+
+    .detail-row {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .detail-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 3px;
     }
   </style>
 </head>
@@ -478,7 +514,7 @@
     <section id="publicView">
       <div class="card">
         <h2>Explorar catálogo y bibliotecas</h2>
- 
+        <p class="muted">Consulta libros y bibliotecas sin registrarte. Haz clic en el nombre de una biblioteca para ver su ficha. Disponible cuando hay más de 1 copia en stock.</p>
         <div class="filters">
           <input id="pubSearch" class="field" style="margin:0" type="text" placeholder="Buscar por título, autor, género o biblioteca..." />
           <select id="pubGenre" class="field" style="margin:0"></select>
@@ -523,13 +559,19 @@
           <input id="regUser" type="text" required autocomplete="username" />
           <label for="regPass">Contraseña</label>
           <input id="regPass" type="password" required autocomplete="new-password" />
-          <label for="regLibraryName">Nombre de biblioteca (si solicitas alta)</label>
-          <input id="regLibraryName" type="text" placeholder="Ej. Biblioteca Central" />
           <div class="checkbox-row">
             <input id="wantsLibrary" type="checkbox" />
             <label for="wantsLibrary" style="margin:0;color:var(--text);cursor:pointer;">
               ¿Quieres darte de alta como <strong>biblioteca</strong>?
             </label>
+          </div>
+          <div id="regLibraryFields" class="lib-fields-box" style="display:none;">
+            <label for="regLibraryName">Nombre de biblioteca</label>
+            <input id="regLibraryName" type="text" placeholder="Ej. Biblioteca Central" />
+            <label for="regLibraryStreet">Calle / Dirección</label>
+            <input id="regLibraryStreet" type="text" placeholder="Ej. Calle Mayor, 12" />
+            <label for="regLibraryLink">Enlace web (opcional)</label>
+            <input id="regLibraryLink" type="url" placeholder="https://ejemplo-biblioteca.org" />
           </div>
           <button class="primary" type="submit" style="width:100%;">Registrarse</button>
         </form>
@@ -539,6 +581,14 @@
           <button id="goLoginBtn" class="link-btn" type="button">Iniciar sesión</button>
         </p>
       </div>
+    </div>
+  </div>
+
+  <div id="libraryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="libModalTitle">
+    <div class="modal-box">
+      <button id="closeLibModalBtn" class="modal-close" type="button" aria-label="Cerrar ficha">×</button>
+      <h2 id="libModalTitle" style="margin-bottom:14px;">Ficha de biblioteca</h2>
+      <div id="libModalBody"></div>
     </div>
   </div>
 
@@ -554,9 +604,44 @@
       privPage: 1,
       pageSize: 24,
       users: [
-        { username: "admin", password: "admin", name: "Administrador", email: "admin@biblio.local", role: "admin", libraryName: "Red Central", libraryRequest: null },
-        { username: "biblio1", password: "123", name: "Coord. Norte", email: "norte@biblio.local", role: "biblioteca", libraryName: "Biblioteca Norte", libraryRequest: { status: "approved", libraryName: "Biblioteca Norte" } },
-        { username: "ana", password: "123", name: "Ana López", email: "ana@biblio.local", role: "usuario", libraryName: null, libraryRequest: null }
+        {
+          username: "admin",
+          password: "admin",
+          name: "Administrador",
+          email: "admin@biblio.local",
+          role: "admin",
+          libraryName: "Red Central",
+          libraryStreet: "Av. de la Constitución, 1",
+          libraryLink: "",
+          libraryRequest: null
+        },
+        {
+          username: "biblio1",
+          password: "123",
+          name: "Coord. Norte",
+          email: "norte@biblio.local",
+          role: "biblioteca",
+          libraryName: "Biblioteca Norte",
+          libraryStreet: "Calle del Norte, 24",
+          libraryLink: "",
+          libraryRequest: {
+            status: "approved",
+            libraryName: "Biblioteca Norte",
+            street: "Calle del Norte, 24",
+            link: ""
+          }
+        },
+        {
+          username: "ana",
+          password: "123",
+          name: "Ana López",
+          email: "ana@biblio.local",
+          role: "usuario",
+          libraryName: null,
+          libraryStreet: "",
+          libraryLink: "",
+          libraryRequest: null
+        }
       ],
       books: [
         { id: "b1", title: "Cien años de soledad", author: "Gabriel García Márquez", genre: "Realismo mágico", library: "Biblioteca Norte", owner: "biblio1", stock: 4, active: true, isNew: true },
@@ -603,15 +688,37 @@
     document.getElementById("themeBtnPublic").addEventListener("click", toggleTheme);
     document.getElementById("themeBtnNav").addEventListener("click", toggleTheme);
 
+    function normalizeUser(u) {
+      const req = u.libraryRequest ? {
+        status: u.libraryRequest.status || "pending",
+        libraryName: u.libraryRequest.libraryName || u.libraryName || "",
+        street: u.libraryRequest.street || u.libraryStreet || "",
+        link: u.libraryRequest.link || u.libraryLink || ""
+      } : null;
+      return {
+        ...u,
+        libraryStreet: u.libraryStreet || req?.street || "",
+        libraryLink: u.libraryLink || req?.link || "",
+        libraryRequest: req
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(seedState);
         const parsed = JSON.parse(raw);
-        if (!parsed.users?.some(u => u.username === "admin")) {
-          parsed.users = [...seedState.users, ...(parsed.users || [])];
+        let users = Array.isArray(parsed.users) ? parsed.users.map(normalizeUser) : [];
+        if (!users.some(u => u.username === "admin")) {
+          users = [...structuredClone(seedState.users), ...users];
         }
-        return { ...structuredClone(seedState), ...parsed };
+        return {
+          ...structuredClone(seedState),
+          ...parsed,
+          users,
+          books: Array.isArray(parsed.books) ? parsed.books : structuredClone(seedState.books),
+          loans: Array.isArray(parsed.loans) ? parsed.loans : []
+        };
       } catch {
         return structuredClone(seedState);
       }
@@ -672,10 +779,18 @@
     const authModal = document.getElementById("authModal");
     const loginBox = document.getElementById("loginBox");
     const registerBox = document.getElementById("registerBox");
+    const wantsLibraryCheckbox = document.getElementById("wantsLibrary");
+    const regLibraryFields = document.getElementById("regLibraryFields");
+
+    function syncRegisterLibraryFields() {
+      regLibraryFields.style.display = wantsLibraryCheckbox.checked ? "block" : "none";
+    }
+    wantsLibraryCheckbox.addEventListener("change", syncRegisterLibraryFields);
 
     function openModal(screen = "login") {
       loginBox.style.display = screen === "login" ? "block" : "none";
       registerBox.style.display = screen === "register" ? "block" : "none";
+      syncRegisterLibraryFields();
       document.getElementById("loginMsg").className = "msg";
       document.getElementById("registerMsg").className = "msg";
       authModal.classList.add("open");
@@ -693,10 +808,108 @@
     document.getElementById("goRegisterBtn").addEventListener("click", () => openModal("register"));
     document.getElementById("goLoginBtn").addEventListener("click", () => openModal("login"));
     authModal.addEventListener("click", e => { if (e.target === authModal) closeModal(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && authModal.classList.contains("open")) closeModal(); });
+
+    const libraryModal = document.getElementById("libraryModal");
+    function closeLibraryModal() {
+      libraryModal.classList.remove("open");
+      libraryModal.setAttribute("aria-hidden", "true");
+    }
+    document.getElementById("closeLibModalBtn").addEventListener("click", closeLibraryModal);
+    libraryModal.addEventListener("click", e => { if (e.target === libraryModal) closeLibraryModal(); });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (libraryModal.classList.contains("open")) closeLibraryModal();
+        else if (authModal.classList.contains("open")) closeModal();
+      }
+    });
 
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const isAvailable = book => book.active && book.stock > 1;
+
+    function sanitizeUrl(raw) {
+      const val = String(raw ?? "").trim();
+      if (!val) return "";
+      const candidate = /^https?:\/\//i.test(val) ? val : `https://${val}`;
+      try {
+        const u = new URL(candidate);
+        return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function getLibraryInfo(libraryName) {
+      const name = String(libraryName || "").trim();
+      const matchedUser = state.users.find(u =>
+        (u.libraryName && u.libraryName.toLowerCase() === name.toLowerCase()) ||
+        (u.libraryRequest?.libraryName && u.libraryRequest.libraryName.toLowerCase() === name.toLowerCase())
+      );
+      const activeBooks = state.books.filter(b => b.active && b.library === name);
+      const totalStock = activeBooks.reduce((acc, b) => acc + (Number(b.stock) || 0), 0);
+      const street = matchedUser?.libraryStreet || matchedUser?.libraryRequest?.street || "";
+      const link = sanitizeUrl(matchedUser?.libraryLink || matchedUser?.libraryRequest?.link || "");
+      return {
+        name,
+        street,
+        link,
+        ownerName: matchedUser ? (matchedUser.name || matchedUser.username) : "",
+        role: matchedUser?.role || "",
+        activeBooksCount: activeBooks.length,
+        totalStock
+      };
+    }
+
+    function openLibraryModal(libraryName) {
+      const info = getLibraryInfo(libraryName);
+      document.getElementById("libModalTitle").textContent = info.name || "Ficha de biblioteca";
+      document.getElementById("libModalBody").innerHTML = `
+        <div class="detail-row">
+          <div class="detail-label">Nombre</div>
+          <div><strong>${esc(info.name)}</strong></div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Calle / Dirección</div>
+          <div>${info.street ? esc(info.street) : `<span class="muted">No especificada</span>`}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Enlace web</div>
+          <div>${info.link
+            ? `<a href="${esc(info.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--lilac);word-break:break-all;">${esc(info.link)}</a>`
+            : `<span class="muted">No disponible</span>`}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Catálogo activo</div>
+          <div>${info.activeBooksCount} títulos · ${info.totalStock} ejemplares en stock${info.ownerName ? ` · Coord.: ${esc(info.ownerName)}` : ""}</div>
+        </div>
+        <div class="actions-inline" style="margin-top:14px;justify-content:flex-end;">
+          <button type="button" class="primary" onclick="window.__filterByLibrary('${esc(info.name)}')">Ver libros de esta biblioteca</button>
+        </div>
+      `;
+      libraryModal.classList.add("open");
+      libraryModal.setAttribute("aria-hidden", "false");
+    }
+
+    window.__openLibraryModal = name => openLibraryModal(name);
+    window.__filterByLibrary = name => {
+      closeLibraryModal();
+      const user = state.users.find(u => u.username === state.sessionUser);
+      if (user) {
+        state.activeTab = "novedades";
+        catalogFilters.priv.library = name;
+        state.privPage = 1;
+        render();
+      } else {
+        catalogFilters.pub.library = name;
+        state.pubPage = 1;
+        renderPublicBooks();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function renderLibraryButton(libraryName) {
+      return `<button type="button" class="lib-link-btn" onclick="window.__openLibraryModal('${esc(libraryName)}')" title="Ver ficha de ${esc(libraryName)}">${esc(libraryName)}</button>`;
+    }
 
     function setMsg(el, text, ok = true) {
       el.textContent = text;
@@ -839,7 +1052,7 @@
             <div class="book-card">
               <div>
                 <strong>${esc(b.title)}</strong>
-                <div class="muted">${esc(b.author)} · <strong>${esc(b.library)}</strong></div>
+                <div class="muted">${esc(b.author)} · ${renderLibraryButton(b.library)}</div>
                 <div class="book-meta">
                   ${b.isNew ? `<span class="badge ok">Novedad</span>` : ""}
                   <span class="badge genre">${esc(b.genre)}</span>
@@ -875,21 +1088,31 @@
       e.preventDefault();
       const username = document.getElementById("regUser").value.trim();
       const password = document.getElementById("regPass").value;
-      const wantsLib = document.getElementById("wantsLibrary").checked;
+      const wantsLib = wantsLibraryCheckbox.checked;
       const libName = document.getElementById("regLibraryName").value.trim() || `Biblioteca de ${username}`;
+      const libStreet = document.getElementById("regLibraryStreet").value.trim();
+      const libLink = document.getElementById("regLibraryLink").value.trim();
       const msg = document.getElementById("registerMsg");
 
       if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
         return setMsg(msg, "Ese usuario ya existe.", false);
       }
       state.users.push({
-        username, password, name: username, email: "",
+        username,
+        password,
+        name: username,
+        email: "",
         role: "usuario",
         libraryName: null,
-        libraryRequest: wantsLib ? { status: "pending", libraryName: libName } : null
+        libraryStreet: wantsLib ? libStreet : "",
+        libraryLink: wantsLib ? libLink : "",
+        libraryRequest: wantsLib
+          ? { status: "pending", libraryName: libName, street: libStreet, link: libLink }
+          : null
       });
       saveState();
       e.target.reset();
+      syncRegisterLibraryFields();
       setMsg(msg, wantsLib
         ? "Cuenta creada como usuario. Solicitud de biblioteca enviada al administrador."
         : "Cuenta creada como usuario. Ya puedes iniciar sesión.", true);
@@ -1013,7 +1236,7 @@
                   <div class="book-card">
                     <div>
                       <strong>${esc(b.title)}</strong>
-                      <div class="muted">${esc(b.author)} · <strong>${esc(b.library)}</strong></div>
+                      <div class="muted">${esc(b.author)} · ${renderLibraryButton(b.library)}</div>
                       <div class="book-meta">
                         ${b.isNew ? `<span class="badge ok">Novedad</span>` : ""}
                         <span class="badge genre">${esc(b.genre)}</span>
@@ -1088,8 +1311,15 @@
       }
 
       if (state.activeTab === "perfil") {
+        const isLibraryRole = user.role === "biblioteca" || user.role === "admin";
+        const hasLibRequest = Boolean(user.libraryRequest);
+        const showLibraryFields = isLibraryRole || hasLibRequest;
+        const currentLibName = user.libraryName || user.libraryRequest?.libraryName || "";
+        const currentLibStreet = user.libraryStreet || user.libraryRequest?.street || "";
+        const currentLibLink = user.libraryLink || user.libraryRequest?.link || "";
+
         box.innerHTML = `
-          <div class="card" style="max-width:520px;">
+          <div class="card" style="max-width:560px;">
             <h2>Perfil</h2>
             <form id="profileForm">
               <label>Nombre visible</label>
@@ -1098,6 +1328,19 @@
               <input id="profEmail" type="email" value="${esc(user.email || "")}" />
               <label>Contraseña</label>
               <input id="profPass" type="password" value="${esc(user.password)}" required />
+
+              ${showLibraryFields ? `
+                <div class="lib-fields-box">
+                  <h3 style="margin-bottom:10px;">Datos de biblioteca</h3>
+                  <label>Nombre de biblioteca</label>
+                  <input id="profLibName" type="text" value="${esc(currentLibName)}" placeholder="Ej. Biblioteca Central" />
+                  <label>Calle / Dirección</label>
+                  <input id="profLibStreet" type="text" value="${esc(currentLibStreet)}" placeholder="Ej. Calle Mayor, 12" />
+                  <label>Enlace web (opcional)</label>
+                  <input id="profLibLink" type="url" value="${esc(currentLibLink)}" placeholder="https://ejemplo-biblioteca.org" />
+                </div>
+              ` : ""}
+
               <button class="primary" type="submit">Guardar cambios</button>
             </form>
             <div id="profMsg" class="msg"></div>
@@ -1105,9 +1348,33 @@
         `;
         document.getElementById("profileForm").addEventListener("submit", e => {
           e.preventDefault();
+          const oldLibName = user.libraryName || "";
           user.name = document.getElementById("profName").value.trim();
           user.email = document.getElementById("profEmail").value.trim();
           user.password = document.getElementById("profPass").value;
+
+          if (showLibraryFields) {
+            const newLibName = document.getElementById("profLibName").value.trim();
+            const newLibStreet = document.getElementById("profLibStreet").value.trim();
+            const newLibLink = document.getElementById("profLibLink").value.trim();
+            user.libraryName = newLibName || (isLibraryRole ? `Biblioteca de ${user.username}` : null);
+            user.libraryStreet = newLibStreet;
+            user.libraryLink = newLibLink;
+            if (user.libraryRequest) {
+              user.libraryRequest.libraryName = user.libraryName || user.libraryRequest.libraryName;
+              user.libraryRequest.street = newLibStreet;
+              user.libraryRequest.link = newLibLink;
+            }
+            if (isLibraryRole && oldLibName && user.libraryName && oldLibName !== user.libraryName) {
+              state.books.forEach(b => {
+                if (b.owner === user.username && b.library === oldLibName) {
+                  b.library = user.libraryName;
+                }
+              });
+              invalidateBookIndex();
+            }
+          }
+
           saveState();
           setMsg(document.getElementById("profMsg"), "Perfil actualizado.", true);
           render();
@@ -1123,7 +1390,7 @@
               <div class="row-item">
                 <div>
                   <strong>${esc(l.title)}</strong>
-                  <div class="muted">${esc(l.library)} · ${esc(l.date)}</div>
+                  <div class="muted">${renderLibraryButton(l.library)} · ${esc(l.date)}</div>
                 </div>
                 <div class="actions-inline">
                   <span class="badge ${l.status === "active" ? "pending" : "ok"}">${l.status === "active" ? "Prestado" : "Devuelto"}</span>
@@ -1136,12 +1403,14 @@
       }
 
       if (state.activeTab === "libros" && (user.role === "biblioteca" || user.role === "admin")) {
-        const libName = user.role === "admin" ? "Red Central" : (user.libraryName || user.libraryRequest?.libraryName || `Biblioteca de ${user.username}`);
+        const libName = user.role === "admin"
+          ? (user.libraryName || "Red Central")
+          : (user.libraryName || user.libraryRequest?.libraryName || `Biblioteca de ${user.username}`);
         const myBooks = user.role === "admin" ? state.books : state.books.filter(b => b.owner === user.username || b.library === libName);
 
         box.innerHTML = `
           <div class="card">
-            <h2>Mis libros (${esc(libName)})</h2>
+            <h2>Mis libros (${renderLibraryButton(libName)})</h2>
             <form id="addBookForm" class="form-grid-3">
               <div><label>Título</label><input id="bTitle" type="text" required /></div>
               <div><label>Autor</label><input id="bAuthor" type="text" required /></div>
@@ -1156,7 +1425,7 @@
               <div class="row-item">
                 <div>
                   <strong>${esc(b.title)}</strong> <span class="badge ${b.active ? "ok" : "out"}">${b.active ? "Alta" : "Baja"}</span>
-                  <div class="muted">${esc(b.author)} · ${esc(b.genre)} · ${esc(b.library)} · Stock: <strong>${b.stock}</strong></div>
+                  <div class="muted">${esc(b.author)} · ${esc(b.genre)} · ${renderLibraryButton(b.library)} · Stock: <strong>${b.stock}</strong></div>
                 </div>
                 <div class="actions-inline">
                   <button onclick="window.__stock('${b.id}', 1)">+1 stock</button>
@@ -1199,6 +1468,10 @@
               <div class="row-item">
                 <div>
                   <strong>${esc(u.username)}</strong> — <span class="muted">${esc(u.libraryRequest.libraryName)}</span>
+                  <div class="muted">
+                    ${u.libraryRequest.street ? `Calle: ${esc(u.libraryRequest.street)}` : "Sin calle"}
+                    ${u.libraryRequest.link ? ` · Web: ${esc(u.libraryRequest.link)}` : ""}
+                  </div>
                 </div>
                 <div class="actions-inline">
                   <button class="success" onclick="window.__decideLib('${esc(u.username)}', true)">Aceptar</button>
@@ -1209,7 +1482,10 @@
             <h3 style="margin-top:20px;">Usuarios</h3>
             ${state.users.map(u => `
               <div class="row-item">
-                <div><strong>${esc(u.username)}</strong> <span class="muted">${esc(u.libraryName || "")}</span></div>
+                <div>
+                  <strong>${esc(u.username)}</strong>
+                  <span class="muted">${esc(u.libraryName || "")}${u.libraryStreet ? ` · ${esc(u.libraryStreet)}` : ""}</span>
+                </div>
                 <span class="badge role-${u.role}">${u.role}</span>
               </div>
             `).join("")}
@@ -1246,6 +1522,8 @@
       if (accept) {
         u.role = "biblioteca";
         u.libraryName = u.libraryRequest.libraryName;
+        u.libraryStreet = u.libraryRequest.street || u.libraryStreet || "";
+        u.libraryLink = u.libraryRequest.link || u.libraryLink || "";
         u.libraryRequest.status = "approved";
       } else {
         u.libraryRequest.status = "rejected";
