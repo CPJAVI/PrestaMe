@@ -599,6 +599,7 @@
   <script>
     const STORAGE_KEY = "biblio_app_v4";
     const THEME_KEY = "biblio_app_theme";
+    const NEW_WINDOW_MS = 24 * 60 * 60 * 1000;
 
     const seedState = {
       sessionUser: null,
@@ -648,10 +649,10 @@
         }
       ],
       books: [
-        { id: "b1", title: "Cien años de soledad", author: "Gabriel García Márquez", genre: "Realismo mágico", library: "Biblioteca Norte", owner: "biblio1", stock: 4, active: true, isNew: true },
-        { id: "b2", title: "Dune", author: "Frank Herbert", genre: "Ciencia ficción", library: "Biblioteca Norte", owner: "biblio1", stock: 1, active: true, isNew: true },
-        { id: "b3", title: "El nombre de la rosa", author: "Umberto Eco", genre: "Misterio", library: "Red Central", owner: "admin", stock: 3, active: true, isNew: false },
-        { id: "b4", title: "Clean Code", author: "Robert C. Martin", genre: "Tecnología", library: "Red Central", owner: "admin", stock: 2, active: true, isNew: true }
+        { id: "b1", title: "Cien años de soledad", author: "Gabriel García Márquez", genre: "Realismo mágico", library: "Biblioteca Norte", owner: "biblio1", stock: 4, active: true, isNew: false, createdAt: 0 },
+        { id: "b2", title: "Dune", author: "Frank Herbert", genre: "Ciencia ficción", library: "Biblioteca Norte", owner: "biblio1", stock: 1, active: true, isNew: false, createdAt: 0 },
+        { id: "b3", title: "El nombre de la rosa", author: "Umberto Eco", genre: "Misterio", library: "Red Central", owner: "admin", stock: 3, active: true, isNew: false, createdAt: 0 },
+        { id: "b4", title: "Clean Code", author: "Robert C. Martin", genre: "Tecnología", library: "Red Central", owner: "admin", stock: 2, active: true, isNew: false, createdAt: 0 }
       ],
       loans: []
     };
@@ -660,6 +661,10 @@
       pub: { q: "", genre: "", library: "", onlyNew: false },
       priv: { q: "", genre: "", library: "", onlyNew: false }
     };
+
+    function isBookNew(book) {
+      return typeof book.createdAt === "number" && book.createdAt > 0 && (Date.now() - book.createdAt) < NEW_WINDOW_MS;
+    }
 
     function getTheme() {
       return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
@@ -952,9 +957,11 @@
         if (genre && book.genre !== genre) continue;
         if (library && book.library !== library) continue;
         if (onlyAvail && !isAvailable(book)) continue;
-        if (onlyNew && !book.isNew) continue;
+        if (onlyNew && !isBookNew(book)) continue;
         matched.push(book);
       }
+
+      matched.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
 
       return {
         matched,
@@ -1079,7 +1086,7 @@
                 <strong>${esc(b.title)}</strong>
                 <div class="muted">${esc(b.author)} · ${renderLibraryButton(b.library)}</div>
                 <div class="book-meta">
-                  ${b.isNew ? `<span class="badge ok">Novedad</span>` : ""}
+                  ${isBookNew(b) ? `<span class="badge ok">Novedad</span>` : ""}
                   <span class="badge genre">${esc(b.genre)}</span>
                   <span class="badge ${avail ? "ok" : "out"}">${avail ? "Disponible" : "No disponible"}</span>
                   <span class="badge role-usuario">Stock: ${b.stock}</span>
@@ -1271,7 +1278,7 @@
                       <strong>${esc(b.title)}</strong>
                       <div class="muted">${esc(b.author)} · ${renderLibraryButton(b.library)}</div>
                       <div class="book-meta">
-                        ${b.isNew ? `<span class="badge ok">Novedad</span>` : ""}
+                        ${isBookNew(b) ? `<span class="badge ok">Novedad</span>` : ""}
                         <span class="badge genre">${esc(b.genre)}</span>
                         <span class="badge ${avail ? "ok" : "out"}">${avail ? "Disponible" : "No disponible"}</span>
                         <span class="badge role-usuario">Stock: ${b.stock}</span>
@@ -1481,7 +1488,8 @@
             owner: user.username,
             stock: Math.max(0, Number(document.getElementById("bStock").value) || 0),
             active: true,
-            isNew: true
+            isNew: true,
+            createdAt: Date.now()
           });
           invalidateBookIndex();
           saveState();
