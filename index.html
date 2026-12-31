@@ -252,6 +252,52 @@
       line-height: 1;
     }
 
+    .lang-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      width: 68px;
+      height: 36px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .lang-switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 30px;
+      height: 28px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--primary) 26%, var(--surface));
+      border: 1px solid var(--border-strong);
+      transition: transform 0.18s ease;
+      pointer-events: none;
+    }
+    .lang-switch[data-lang="en"] .lang-switch-thumb {
+      transform: translateX(30px);
+    }
+    .lang-flag {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .lang-flag svg {
+      width: 20px;
+      height: 14px;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28);
+      display: block;
+    }
+
     .container {
       width: min(1220px, calc(100% - clamp(16px, 3vw, 32px)));
       margin: 0 auto 64px;
@@ -494,6 +540,24 @@
         </div>
         <div class="nav-account">
           <button id="themeBtnPublic" class="icon-btn" type="button" title="Cambiar a tema claro" aria-label="Cambiar a tema claro">☀</button>
+          <button id="langBtnPublic" class="lang-switch" type="button" data-lang="es" aria-pressed="false" title="Switch to English" aria-label="Switch to English">
+            <span class="lang-switch-thumb" aria-hidden="true"></span>
+            <span class="lang-flag" aria-hidden="true">
+              <svg viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#AA151B"/>
+                <rect y="5" width="30" height="10" fill="#F1BF00"/>
+              </svg>
+            </span>
+            <span class="lang-flag" aria-hidden="true">
+              <svg viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#012169"/>
+                <path d="M0,0 L30,20 M30,0 L0,20" stroke="#FFF" stroke-width="4"/>
+                <path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="2"/>
+                <path d="M15,0 V20 M0,10 H30" stroke="#FFF" stroke-width="6.5"/>
+                <path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3.8"/>
+              </svg>
+            </span>
+          </button>
           <button id="openLoginBtn" class="primary" type="button">Iniciar sesión</button>
         </div>
       </div>
@@ -506,6 +570,24 @@
             <span id="navRoleBadge" class="badge"></span>
           </span>
           <button id="themeBtnNav" class="icon-btn" type="button" title="Cambiar a tema claro" aria-label="Cambiar a tema claro">☀</button>
+          <button id="langBtnNav" class="lang-switch" type="button" data-lang="es" aria-pressed="false" title="Switch to English" aria-label="Switch to English">
+            <span class="lang-switch-thumb" aria-hidden="true"></span>
+            <span class="lang-flag" aria-hidden="true">
+              <svg viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#AA151B"/>
+                <rect y="5" width="30" height="10" fill="#F1BF00"/>
+              </svg>
+            </span>
+            <span class="lang-flag" aria-hidden="true">
+              <svg viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#012169"/>
+                <path d="M0,0 L30,20 M30,0 L0,20" stroke="#FFF" stroke-width="4"/>
+                <path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="2"/>
+                <path d="M15,0 V20 M0,10 H30" stroke="#FFF" stroke-width="6.5"/>
+                <path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3.8"/>
+              </svg>
+            </span>
+          </button>
           <button id="logoutBtn" class="danger" type="button">Cerrar sesión</button>
         </div>
       </nav>
@@ -515,7 +597,7 @@
   <main class="container">
     <section id="publicView">
       <div class="card">
-        <h2>Explorar catálogo y bibliotecas</h2>
+        <h2 id="pubTitle">Explorar catálogo y bibliotecas</h2>
         <div class="filters">
           <input id="pubSearch" class="field" style="margin:0" type="text" placeholder="Buscar por título, autor, género o biblioteca..." />
           <select id="pubGenre" class="field" style="margin:0"></select>
@@ -541,47 +623,47 @@
       <button id="closeModalBtn" class="modal-close" type="button" aria-label="Cerrar">×</button>
 
       <div id="loginBox">
-        <h2>Iniciar sesión</h2>
+        <h2 id="loginTitle">Iniciar sesión</h2>
         <form id="loginForm">
-          <label for="loginUser">Usuario</label>
+          <label id="loginUserLabel" for="loginUser">Usuario</label>
           <input id="loginUser" type="text" required autocomplete="username" />
-          <label for="loginPass">Contraseña</label>
+          <label id="loginPassLabel" for="loginPass">Contraseña</label>
           <input id="loginPass" type="password" required autocomplete="current-password" />
-          <button class="primary" type="submit" style="width:100%;">Entrar</button>
+          <button id="loginSubmitBtn" class="primary" type="submit" style="width:100%;">Entrar</button>
         </form>
         <div id="loginMsg" class="msg"></div>
         <p class="switch-link">
-          ¿No tienes cuenta?
+          <span id="goRegisterText">¿No tienes cuenta?</span>
           <button id="goRegisterBtn" class="link-btn" type="button">Crear cuenta</button>
         </p>
       </div>
 
       <div id="registerBox" style="display:none;">
-        <h2>Crear cuenta</h2>
+        <h2 id="registerTitle">Crear cuenta</h2>
         <form id="registerForm">
-          <label for="regUser">Usuario</label>
+          <label id="regUserLabel" for="regUser">Usuario</label>
           <input id="regUser" type="text" required autocomplete="username" />
-          <label for="regPass">Contraseña</label>
+          <label id="regPassLabel" for="regPass">Contraseña</label>
           <input id="regPass" type="password" required autocomplete="new-password" />
           <div class="checkbox-row">
             <input id="wantsLibrary" type="checkbox" />
-            <label for="wantsLibrary" style="margin:0;color:var(--text);cursor:pointer;">
+            <label id="wantsLibraryLabel" for="wantsLibrary" style="margin:0;color:var(--text);cursor:pointer;">
               ¿Quieres darte de alta como <strong>biblioteca</strong>?
             </label>
           </div>
           <div id="regLibraryFields" class="lib-fields-box" style="display:none;">
-            <label for="regLibraryName">Nombre de biblioteca</label>
+            <label id="regLibNameLabel" for="regLibraryName">Nombre de biblioteca</label>
             <input id="regLibraryName" type="text" placeholder="Ej. Biblioteca Central" />
-            <label for="regLibraryStreet">Calle / Dirección</label>
+            <label id="regLibStreetLabel" for="regLibraryStreet">Calle / Dirección</label>
             <input id="regLibraryStreet" type="text" placeholder="Ej. Calle Mayor, 12" />
-            <label for="regLibraryLink">Enlace web (opcional)</label>
+            <label id="regLibLinkLabel" for="regLibraryLink">Enlace web (opcional)</label>
             <input id="regLibraryLink" type="url" placeholder="https://ejemplo-biblioteca.org" />
           </div>
-          <button class="primary" type="submit" style="width:100%;">Registrarse</button>
+          <button id="registerSubmitBtn" class="primary" type="submit" style="width:100%;">Registrarse</button>
         </form>
         <div id="registerMsg" class="msg"></div>
         <p class="switch-link">
-          ¿Ya tienes cuenta?
+          <span id="goLoginText">¿Ya tienes cuenta?</span>
           <button id="goLoginBtn" class="link-btn" type="button">Iniciar sesión</button>
         </p>
       </div>
@@ -599,7 +681,223 @@
   <script>
     const STORAGE_KEY = "biblio_app_v4";
     const THEME_KEY = "biblio_app_theme";
+    const LANG_KEY = "biblio_app_lang";
     const NEW_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+    const I18N = {
+      es: {
+        pageTitle: "PrestaMe — Catálogo, Préstamos y Roles",
+        brandHomeTitle: "Ir a la página principal",
+        news: "Novedades",
+        login: "Iniciar sesión",
+        logout: "Cerrar sesión",
+        topNavAria: "Navegación principal",
+        themeLightTitle: "Cambiar a tema claro",
+        themeDarkTitle: "Cambiar a tema oscuro",
+        langToggleTitle: "Cambiar a inglés",
+        pubTitle: "Explorar catálogo y bibliotecas",
+        pubSearchPlaceholder: "Buscar por título, autor, género o biblioteca...",
+        allGenres: "Todos los géneros",
+        allLibraries: "Todas las bibliotecas",
+        onlyAvailPub: "Solo disponibles (>1)",
+        onlyAvailPriv: "Disponibles (>1)",
+        resultsCount: n => `<strong>${n}</strong> resultados en el catálogo`,
+        matchesCount: n => `<strong>${n}</strong> coincidencias`,
+        clearFilters: "Limpiar filtros",
+        noBooksMatch: "No hay libros que coincidan con el filtro.",
+        available: "Disponible",
+        unavailable: "No disponible",
+        stockBadge: n => `Stock: ${n}`,
+        borrowBtn: "Pedir prestado",
+        noExtraStock: "Sin stock extra",
+        closeAria: "Cerrar",
+        closeLibAria: "Cerrar ficha",
+        userLabel: "Usuario",
+        passwordLabel: "Contraseña",
+        enterBtn: "Entrar",
+        noAccount: "¿No tienes cuenta?",
+        createAccount: "Crear cuenta",
+        registerTitle: "Crear cuenta",
+        wantsLibraryHtml: '¿Quieres darte de alta como <strong>biblioteca</strong>?',
+        libNameLabel: "Nombre de biblioteca",
+        libNamePlaceholder: "Ej. Biblioteca Central",
+        libStreetLabel: "Calle / Dirección",
+        libStreetPlaceholder: "Ej. Calle Mayor, 12",
+        libLinkLabel: "Enlace web (opcional)",
+        libLinkPlaceholder: "https://ejemplo-biblioteca.org",
+        registerBtn: "Registrarse",
+        haveAccount: "¿Ya tienes cuenta?",
+        loginBadCreds: "Usuario o contraseña incorrectos.",
+        userExists: "Ese usuario ya existe.",
+        regLibSent: "Cuenta creada como usuario. Solicitud de biblioteca enviada al administrador.",
+        regOk: "Cuenta creada como usuario. Ya puedes iniciar sesión.",
+        libCardTitle: "Ficha de biblioteca",
+        nameLabel: "Nombre",
+        streetLabel: "Calle / Dirección",
+        notSpecified: "No especificada",
+        linkLabel: "Enlace web",
+        notAvailable: "No disponible",
+        activeCatalogLabel: "Catálogo activo",
+        activeCatalogSummary: (titles, stock, owner) =>
+          `${titles} títulos · ${stock} ejemplares en stock${owner ? ` · Coord.: ${owner}` : ""}`,
+        viewLibBooks: "Ver libros de esta biblioteca",
+        viewLibTitle: name => `Ver ficha de ${name}`,
+        paginationSummary: (start, end, total, page, totalPages) =>
+          `Mostrando ${start}–${end} de ${total} libros · Página ${page}/${totalPages}`,
+        perPage: n => `${n} / pág.`,
+        prevPage: "Anterior",
+        nextPage: "Siguiente",
+        tabNews: "Novedades",
+        tabProfile: "Perfil",
+        tabLoans: "Mis préstamos",
+        tabBooks: "Mis libros",
+        tabAdmin: "Administración",
+        privCatalogTitle: "Novedades y catálogo",
+        pendingLibReq: "Solicitud de biblioteca pendiente de aprobación",
+        privSearchPlaceholder: total => `Buscar entre ${total} libros (título, autor, género, biblioteca)...`,
+        profileTitle: "Perfil",
+        displayNameLabel: "Nombre visible",
+        emailLabel: "Correo",
+        libDataTitle: "Datos de biblioteca",
+        saveChanges: "Guardar cambios",
+        profileUpdated: "Perfil actualizado.",
+        loansTitle: "Mis préstamos",
+        noLoans: "Aún no has pedido libros prestados.",
+        borrowedBadge: "Prestado",
+        returnedBadge: "Devuelto",
+        returnBtn: "Devolver",
+        myBooksTitle: libHtml => `Mis libros (${libHtml})`,
+        bookTitleLabel: "Título",
+        authorLabel: "Autor",
+        genreLabel: "Género",
+        initialStockLabel: "Stock inicial",
+        addBookBtn: "Dar de alta",
+        noMyBooks: "No tienes libros en tu biblioteca.",
+        activeBadge: "Alta",
+        inactiveBadge: "Baja",
+        stockStrong: n => `Stock: <strong>${n}</strong>`,
+        plusStock: "+1 stock",
+        minusStock: "-1 stock",
+        deactivateBtn: "Dar de baja",
+        activateBtn: "Dar de alta",
+        deleteBtn: "Eliminar",
+        showingFirstBooks: (shown, total) => `Mostrando los primeros ${shown} de ${total} libros.`,
+        adminTitle: n => `Administración — Solicitudes de biblioteca (${n})`,
+        noPendingReq: "Sin solicitudes pendientes.",
+        streetPrefix: s => `Calle: ${s}`,
+        noStreet: "Sin calle",
+        webPrefix: l => ` · Web: ${l}`,
+        acceptBtn: "Aceptar",
+        rejectBtn: "Rechazar",
+        usersHeading: "Usuarios"
+      },
+      en: {
+        pageTitle: "PrestaMe — Catalog, Loans and Roles",
+        brandHomeTitle: "Go to home page",
+        news: "New releases",
+        login: "Sign in",
+        logout: "Sign out",
+        topNavAria: "Main navigation",
+        themeLightTitle: "Switch to light theme",
+        themeDarkTitle: "Switch to dark theme",
+        langToggleTitle: "Switch to Spanish",
+        pubTitle: "Explore catalog and libraries",
+        pubSearchPlaceholder: "Search by title, author, genre or library...",
+        allGenres: "All genres",
+        allLibraries: "All libraries",
+        onlyAvailPub: "Available only (>1)",
+        onlyAvailPriv: "Available (>1)",
+        resultsCount: n => `<strong>${n}</strong> results in catalog`,
+        matchesCount: n => `<strong>${n}</strong> matches`,
+        clearFilters: "Clear filters",
+        noBooksMatch: "No books match the filter.",
+        available: "Available",
+        unavailable: "Unavailable",
+        stockBadge: n => `Stock: ${n}`,
+        borrowBtn: "Borrow",
+        noExtraStock: "No extra stock",
+        closeAria: "Close",
+        closeLibAria: "Close card",
+        userLabel: "Username",
+        passwordLabel: "Password",
+        enterBtn: "Sign in",
+        noAccount: "Don't have an account?",
+        createAccount: "Create account",
+        registerTitle: "Create account",
+        wantsLibraryHtml: 'Do you want to register as a <strong>library</strong>?',
+        libNameLabel: "Library name",
+        libNamePlaceholder: "e.g. Central Library",
+        libStreetLabel: "Street / Address",
+        libStreetPlaceholder: "e.g. Main Street, 12",
+        libLinkLabel: "Website link (optional)",
+        libLinkPlaceholder: "https://example-library.org",
+        registerBtn: "Register",
+        haveAccount: "Already have an account?",
+        loginBadCreds: "Invalid username or password.",
+        userExists: "That username already exists.",
+        regLibSent: "Account created as user. Library request sent to administrator.",
+        regOk: "Account created as user. You can now sign in.",
+        libCardTitle: "Library card",
+        nameLabel: "Name",
+        streetLabel: "Street / Address",
+        notSpecified: "Not specified",
+        linkLabel: "Website link",
+        notAvailable: "Not available",
+        activeCatalogLabel: "Active catalog",
+        activeCatalogSummary: (titles, stock, owner) =>
+          `${titles} titles · ${stock} copies in stock${owner ? ` · Coord.: ${owner}` : ""}`,
+        viewLibBooks: "View books from this library",
+        viewLibTitle: name => `View card for ${name}`,
+        paginationSummary: (start, end, total, page, totalPages) =>
+          `Showing ${start}–${end} of ${total} books · Page ${page}/${totalPages}`,
+        perPage: n => `${n} / page`,
+        prevPage: "Previous",
+        nextPage: "Next",
+        tabNews: "New releases",
+        tabProfile: "Profile",
+        tabLoans: "My loans",
+        tabBooks: "My books",
+        tabAdmin: "Administration",
+        privCatalogTitle: "New releases and catalog",
+        pendingLibReq: "Library request pending approval",
+        privSearchPlaceholder: total => `Search among ${total} books (title, author, genre, library)...`,
+        profileTitle: "Profile",
+        displayNameLabel: "Display name",
+        emailLabel: "Email",
+        libDataTitle: "Library details",
+        saveChanges: "Save changes",
+        profileUpdated: "Profile updated.",
+        loansTitle: "My loans",
+        noLoans: "You haven't borrowed any books yet.",
+        borrowedBadge: "Borrowed",
+        returnedBadge: "Returned",
+        returnBtn: "Return",
+        myBooksTitle: libHtml => `My books (${libHtml})`,
+        bookTitleLabel: "Title",
+        authorLabel: "Author",
+        genreLabel: "Genre",
+        initialStockLabel: "Initial stock",
+        addBookBtn: "Add book",
+        noMyBooks: "You have no books in your library.",
+        activeBadge: "Active",
+        inactiveBadge: "Inactive",
+        stockStrong: n => `Stock: <strong>${n}</strong>`,
+        plusStock: "+1 stock",
+        minusStock: "-1 stock",
+        deactivateBtn: "Deactivate",
+        activateBtn: "Activate",
+        deleteBtn: "Delete",
+        showingFirstBooks: (shown, total) => `Showing the first ${shown} of ${total} books.`,
+        adminTitle: n => `Administration — Library requests (${n})`,
+        noPendingReq: "No pending requests.",
+        streetPrefix: s => `Street: ${s}`,
+        noStreet: "No street",
+        webPrefix: l => ` · Web: ${l}`,
+        acceptBtn: "Accept",
+        rejectBtn: "Reject",
+        usersHeading: "Users"
+      }
+    };
 
     const seedState = {
       sessionUser: null,
@@ -662,6 +960,72 @@
       priv: { q: "", genre: "", library: "", onlyNew: false }
     };
 
+    function getLang() {
+      return localStorage.getItem(LANG_KEY) === "en" ? "en" : "es";
+    }
+
+    function t() {
+      return I18N[getLang()];
+    }
+
+    function applyLang(lang) {
+      const safeLang = lang === "en" ? "en" : "es";
+      localStorage.setItem(LANG_KEY, safeLang);
+      document.documentElement.setAttribute("lang", safeLang);
+      const dict = I18N[safeLang];
+
+      document.title = dict.pageTitle;
+      document.getElementById("brandHomeBtn").title = dict.brandHomeTitle;
+      document.getElementById("pubNovedadesBtn").textContent = dict.news;
+      document.getElementById("openLoginBtn").textContent = dict.login;
+      document.getElementById("logoutBtn").textContent = dict.logout;
+      document.getElementById("topNav").setAttribute("aria-label", dict.topNavAria);
+      document.getElementById("pubTitle").textContent = dict.pubTitle;
+      document.getElementById("pubSearch").placeholder = dict.pubSearchPlaceholder;
+      document.getElementById("pubOnlyNew").textContent = dict.news;
+      document.getElementById("pubOnlyAvail").textContent = dict.onlyAvailPub;
+
+      document.getElementById("closeModalBtn").setAttribute("aria-label", dict.closeAria);
+      document.getElementById("loginTitle").textContent = dict.login;
+      document.getElementById("loginUserLabel").textContent = dict.userLabel;
+      document.getElementById("loginPassLabel").textContent = dict.passwordLabel;
+      document.getElementById("loginSubmitBtn").textContent = dict.enterBtn;
+      document.getElementById("goRegisterText").textContent = dict.noAccount;
+      document.getElementById("goRegisterBtn").textContent = dict.createAccount;
+
+      document.getElementById("registerTitle").textContent = dict.registerTitle;
+      document.getElementById("regUserLabel").textContent = dict.userLabel;
+      document.getElementById("regPassLabel").textContent = dict.passwordLabel;
+      document.getElementById("wantsLibraryLabel").innerHTML = dict.wantsLibraryHtml;
+      document.getElementById("regLibNameLabel").textContent = dict.libNameLabel;
+      document.getElementById("regLibraryName").placeholder = dict.libNamePlaceholder;
+      document.getElementById("regLibStreetLabel").textContent = dict.libStreetLabel;
+      document.getElementById("regLibraryStreet").placeholder = dict.libStreetPlaceholder;
+      document.getElementById("regLibLinkLabel").textContent = dict.libLinkLabel;
+      document.getElementById("regLibraryLink").placeholder = dict.libLinkPlaceholder;
+      document.getElementById("registerSubmitBtn").textContent = dict.registerBtn;
+      document.getElementById("goLoginText").textContent = dict.haveAccount;
+      document.getElementById("goLoginBtn").textContent = dict.login;
+
+      document.getElementById("closeLibModalBtn").setAttribute("aria-label", dict.closeLibAria);
+
+      [document.getElementById("langBtnPublic"), document.getElementById("langBtnNav")].forEach(btn => {
+        if (!btn) return;
+        btn.dataset.lang = safeLang;
+        btn.setAttribute("aria-pressed", safeLang === "en" ? "true" : "false");
+        btn.title = dict.langToggleTitle;
+        btn.setAttribute("aria-label", dict.langToggleTitle);
+      });
+    }
+
+    function toggleLang() {
+      applyLang(getLang() === "es" ? "en" : "es");
+      render();
+    }
+
+    document.getElementById("langBtnPublic").addEventListener("click", toggleLang);
+    document.getElementById("langBtnNav").addEventListener("click", toggleLang);
+
     function isBookNew(book) {
       return typeof book.createdAt === "number" && book.createdAt > 0 && (Date.now() - book.createdAt) < NEW_WINDOW_MS;
     }
@@ -674,8 +1038,9 @@
       document.documentElement.setAttribute("data-theme", theme);
       localStorage.setItem(THEME_KEY, theme);
       const isDark = theme === "dark";
+      const dict = t();
       const symbol = isDark ? "☀" : "☾";
-      const label = isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+      const label = isDark ? dict.themeLightTitle : dict.themeDarkTitle;
 
       const pubBtn = document.getElementById("themeBtnPublic");
       pubBtn.textContent = symbol;
@@ -885,29 +1250,30 @@
     }
 
     function openLibraryModal(libraryName) {
+      const dict = t();
       const info = getLibraryInfo(libraryName);
-      document.getElementById("libModalTitle").textContent = info.name || "Ficha de biblioteca";
+      document.getElementById("libModalTitle").textContent = info.name || dict.libCardTitle;
       document.getElementById("libModalBody").innerHTML = `
         <div class="detail-row">
-          <div class="detail-label">Nombre</div>
+          <div class="detail-label">${dict.nameLabel}</div>
           <div><strong>${esc(info.name)}</strong></div>
         </div>
         <div class="detail-row">
-          <div class="detail-label">Calle / Dirección</div>
-          <div>${info.street ? esc(info.street) : `<span class="muted">No especificada</span>`}</div>
+          <div class="detail-label">${dict.streetLabel}</div>
+          <div>${info.street ? esc(info.street) : `<span class="muted">${dict.notSpecified}</span>`}</div>
         </div>
         <div class="detail-row">
-          <div class="detail-label">Enlace web</div>
+          <div class="detail-label">${dict.linkLabel}</div>
           <div>${info.link
             ? `<a href="${esc(info.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--lilac);word-break:break-all;">${esc(info.link)}</a>`
-            : `<span class="muted">No disponible</span>`}</div>
+            : `<span class="muted">${dict.notAvailable}</span>`}</div>
         </div>
         <div class="detail-row">
-          <div class="detail-label">Catálogo activo</div>
-          <div>${info.activeBooksCount} títulos · ${info.totalStock} ejemplares en stock${info.ownerName ? ` · Coord.: ${esc(info.ownerName)}` : ""}</div>
+          <div class="detail-label">${dict.activeCatalogLabel}</div>
+          <div>${dict.activeCatalogSummary(info.activeBooksCount, info.totalStock, info.ownerName ? esc(info.ownerName) : "")}</div>
         </div>
         <div class="actions-inline" style="margin-top:14px;justify-content:flex-end;">
-          <button type="button" class="primary" onclick="window.__filterByLibrary('${esc(info.name)}')">Ver libros de esta biblioteca</button>
+          <button type="button" class="primary" onclick="window.__filterByLibrary('${esc(info.name)}')">${dict.viewLibBooks}</button>
         </div>
       `;
       libraryModal.classList.add("open");
@@ -932,7 +1298,8 @@
     };
 
     function renderLibraryButton(libraryName) {
-      return `<button type="button" class="lib-link-btn" onclick="window.__openLibraryModal('${esc(libraryName)}')" title="Ver ficha de ${esc(libraryName)}">${esc(libraryName)}</button>`;
+      const dict = t();
+      return `<button type="button" class="lib-link-btn" onclick="window.__openLibraryModal('${esc(libraryName)}')" title="${dict.viewLibTitle(esc(libraryName))}">${esc(libraryName)}</button>`;
     }
 
     function setMsg(el, text, ok = true) {
@@ -965,26 +1332,27 @@
 
       return {
         matched,
-        genres: [...genres].sort((a, b) => a.localeCompare(b, "es")),
-        libraries: [...libraries].sort((a, b) => a.localeCompare(b, "es"))
+        genres: [...genres].sort((a, b) => a.localeCompare(b, getLang())),
+        libraries: [...libraries].sort((a, b) => a.localeCompare(b, getLang()))
       };
     }
 
     function renderPaginationHtml(totalItems, page, pageSize, prefix) {
+      const dict = t();
       const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
       const safePage = Math.min(Math.max(1, page), totalPages);
       const start = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
       const end = Math.min(totalItems, safePage * pageSize);
 
       return `
-        <span class="muted">Mostrando ${start}–${end} de ${totalItems} libros · Página ${safePage}/${totalPages}</span>
+        <span class="muted">${dict.paginationSummary(start, end, totalItems, safePage, totalPages)}</span>
         <div class="actions-inline">
           <select data-pagesize="${prefix}" class="field" style="margin:0;width:auto;padding:6px 10px;">
-            ${[12, 24, 48, 96].map(n => `<option value="${n}" ${n === pageSize ? "selected" : ""}>${n} / pág.</option>`).join("")}
+            ${[12, 24, 48, 96].map(n => `<option value="${n}" ${n === pageSize ? "selected" : ""}>${dict.perPage(n)}</option>`).join("")}
           </select>
           <button type="button" data-page="${prefix}:1" ${safePage <= 1 ? "disabled" : ""}>«</button>
-          <button type="button" data-page="${prefix}:${safePage - 1}" ${safePage <= 1 ? "disabled" : ""}>Anterior</button>
-          <button type="button" data-page="${prefix}:${safePage + 1}" ${safePage >= totalPages ? "disabled" : ""}>Siguiente</button>
+          <button type="button" data-page="${prefix}:${safePage - 1}" ${safePage <= 1 ? "disabled" : ""}>${dict.prevPage}</button>
+          <button type="button" data-page="${prefix}:${safePage + 1}" ${safePage >= totalPages ? "disabled" : ""}>${dict.nextPage}</button>
           <button type="button" data-page="${prefix}:${totalPages}" ${safePage >= totalPages ? "disabled" : ""}>»</button>
         </div>
       `;
@@ -1036,6 +1404,7 @@
     });
 
     function renderPublicBooks() {
+      const dict = t();
       const genreSel = document.getElementById("pubGenre");
       const libSel = document.getElementById("pubLibrary");
 
@@ -1047,8 +1416,8 @@
         onlyNew: catalogFilters.pub.onlyNew
       });
 
-      genreSel.innerHTML = `<option value="">Todos los géneros</option>` + genres.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
-      libSel.innerHTML = `<option value="">Todas las bibliotecas</option>` + libraries.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+      genreSel.innerHTML = `<option value="">${dict.allGenres}</option>` + genres.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+      libSel.innerHTML = `<option value="">${dict.allLibraries}</option>` + libraries.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
       if (genres.includes(catalogFilters.pub.genre)) genreSel.value = catalogFilters.pub.genre;
       if (libraries.includes(catalogFilters.pub.library)) libSel.value = catalogFilters.pub.library;
 
@@ -1061,9 +1430,9 @@
       const slice = matched.slice((state.pubPage - 1) * pageSize, state.pubPage * pageSize);
 
       document.getElementById("pubCatalogBar").innerHTML = `
-        <span class="muted"><strong>${matched.length}</strong> resultados en el catálogo</span>
+        <span class="muted">${dict.resultsCount(matched.length)}</span>
         ${(catalogFilters.pub.q || catalogFilters.pub.genre || catalogFilters.pub.library || catalogFilters.pub.onlyNew || state.pubOnlyAvail)
-          ? `<button type="button" id="clearPubFiltersBtn">Limpiar filtros</button>`
+          ? `<button type="button" id="clearPubFiltersBtn">${dict.clearFilters}</button>`
           : ""}
       `;
       const clearBtn = document.getElementById("clearPubFiltersBtn");
@@ -1076,7 +1445,7 @@
 
       const grid = document.getElementById("publicBooksGrid");
       if (!slice.length) {
-        grid.innerHTML = `<p class="muted">No hay libros que coincidan con el filtro.</p>`;
+        grid.innerHTML = `<p class="muted">${dict.noBooksMatch}</p>`;
       } else {
         grid.innerHTML = slice.map(b => {
           const avail = isAvailable(b);
@@ -1086,14 +1455,14 @@
                 <strong>${esc(b.title)}</strong>
                 <div class="muted">${esc(b.author)} · ${renderLibraryButton(b.library)}</div>
                 <div class="book-meta">
-                  ${isBookNew(b) ? `<span class="badge ok">Novedad</span>` : ""}
+                  ${isBookNew(b) ? `<span class="badge ok">${dict.news}</span>` : ""}
                   <span class="badge genre">${esc(b.genre)}</span>
-                  <span class="badge ${avail ? "ok" : "out"}">${avail ? "Disponible" : "No disponible"}</span>
-                  <span class="badge role-usuario">Stock: ${b.stock}</span>
+                  <span class="badge ${avail ? "ok" : "out"}">${avail ? dict.available : dict.unavailable}</span>
+                  <span class="badge role-usuario">${dict.stockBadge(b.stock)}</span>
                 </div>
               </div>
               <button class="primary" ${avail ? "" : "disabled"} onclick="window.__borrow('${b.id}')">
-                ${avail ? "Pedir prestado" : "Sin stock extra"}
+                ${avail ? dict.borrowBtn : dict.noExtraStock}
               </button>
             </div>
           `;
@@ -1105,11 +1474,12 @@
 
     document.getElementById("loginForm").addEventListener("submit", e => {
       e.preventDefault();
+      const dict = t();
       const username = document.getElementById("loginUser").value.trim();
       const password = document.getElementById("loginPass").value;
       const msg = document.getElementById("loginMsg");
       const user = state.users.find(u => u.username === username && u.password === password);
-      if (!user) return setMsg(msg, "Usuario o contraseña incorrectos.", false);
+      if (!user) return setMsg(msg, dict.loginBadCreds, false);
       state.sessionUser = user.username;
       state.activeTab = "novedades";
       resetPrivateFilters();
@@ -1121,6 +1491,7 @@
 
     document.getElementById("registerForm").addEventListener("submit", e => {
       e.preventDefault();
+      const dict = t();
       const username = document.getElementById("regUser").value.trim();
       const password = document.getElementById("regPass").value;
       const wantsLib = wantsLibraryCheckbox.checked;
@@ -1130,7 +1501,7 @@
       const msg = document.getElementById("registerMsg");
 
       if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        return setMsg(msg, "Ese usuario ya existe.", false);
+        return setMsg(msg, dict.userExists, false);
       }
       state.users.push({
         username,
@@ -1148,9 +1519,7 @@
       saveState();
       e.target.reset();
       syncRegisterLibraryFields();
-      setMsg(msg, wantsLib
-        ? "Cuenta creada como usuario. Solicitud de biblioteca enviada al administrador."
-        : "Cuenta creada como usuario. Ya puedes iniciar sesión.", true);
+      setMsg(msg, wantsLib ? dict.regLibSent : dict.regOk, true);
     });
 
     function borrowBook(bookId, user) {
@@ -1164,7 +1533,7 @@
         title: book.title,
         library: book.library,
         status: "active",
-        date: new Date().toLocaleDateString("es-ES")
+        date: new Date().toLocaleDateString(getLang() === "en" ? "en-GB" : "es-ES")
       });
       saveState();
       render();
@@ -1181,15 +1550,16 @@
     }
 
     function getTabsForRole(role) {
+      const dict = t();
       const base = [
-        { id: "novedades", label: "Novedades" },
-        { id: "perfil", label: "Perfil" },
-        { id: "prestamos", label: "Mis préstamos" }
+        { id: "novedades", label: dict.tabNews },
+        { id: "perfil", label: dict.tabProfile },
+        { id: "prestamos", label: dict.tabLoans }
       ];
-      if (role === "biblioteca") base.push({ id: "libros", label: "Mis libros" });
+      if (role === "biblioteca") base.push({ id: "libros", label: dict.tabBooks });
       if (role === "admin") {
-        base.push({ id: "libros", label: "Mis libros" });
-        base.push({ id: "admin", label: "Administración" });
+        base.push({ id: "libros", label: dict.tabBooks });
+        base.push({ id: "admin", label: dict.tabAdmin });
       }
       return base;
     }
@@ -1201,12 +1571,13 @@
     });
 
     function renderPrivate(user) {
+      const dict = t();
       const tabs = getTabsForRole(user.role);
       if (!tabs.some(t => t.id === state.activeTab)) state.activeTab = "novedades";
 
       const navTabs = document.getElementById("navTabs");
-      navTabs.innerHTML = tabs.map(t =>
-        `<button class="${state.activeTab === t.id ? "active" : ""}" data-tab="${t.id}" type="button">${t.label}</button>`
+      navTabs.innerHTML = tabs.map(tab =>
+        `<button class="${state.activeTab === tab.id ? "active" : ""}" data-tab="${tab.id}" type="button">${tab.label}</button>`
       ).join("");
 
       navTabs.querySelectorAll("[data-tab]").forEach(btn => {
@@ -1246,31 +1617,31 @@
 
         box.innerHTML = `
           <div class="card">
-            <h2>Novedades y catálogo</h2>
-            ${user.libraryRequest?.status === "pending" ? `<p class="badge pending" style="margin-bottom:12px;">Solicitud de biblioteca pendiente de aprobación</p>` : ""}
+            <h2>${dict.privCatalogTitle}</h2>
+            ${user.libraryRequest?.status === "pending" ? `<p class="badge pending" style="margin-bottom:12px;">${dict.pendingLibReq}</p>` : ""}
             <div class="filters">
-              <input id="privSearch" class="field" style="margin:0" type="text" value="${esc(f.q)}" placeholder="Buscar entre ${state.books.length} libros (título, autor, género, biblioteca)..." />
+              <input id="privSearch" class="field" style="margin:0" type="text" value="${esc(f.q)}" placeholder="${dict.privSearchPlaceholder(state.books.length)}" />
               <select id="privGenre" class="field" style="margin:0">
-                <option value="">Todos los géneros</option>
+                <option value="">${dict.allGenres}</option>
                 ${genres.map(g => `<option value="${esc(g)}" ${g === f.genre ? "selected" : ""}>${esc(g)}</option>`).join("")}
               </select>
               <select id="privLibrary" class="field" style="margin:0">
-                <option value="">Todas las bibliotecas</option>
+                <option value="">${dict.allLibraries}</option>
                 ${libraries.map(l => `<option value="${esc(l)}" ${l === f.library ? "selected" : ""}>${esc(l)}</option>`).join("")}
               </select>
               <div class="actions-inline">
-                <button id="privOnlyNew" class="${f.onlyNew ? "active" : ""}" type="button">Novedades</button>
-                <button id="privOnlyAvail" class="${state.pubOnlyAvail ? "active" : ""}" type="button">Disponibles (&gt;1)</button>
+                <button id="privOnlyNew" class="${f.onlyNew ? "active" : ""}" type="button">${dict.news}</button>
+                <button id="privOnlyAvail" class="${state.pubOnlyAvail ? "active" : ""}" type="button">${dict.onlyAvailPriv}</button>
               </div>
             </div>
             <div class="catalog-bar">
-              <span class="muted"><strong>${matched.length}</strong> coincidencias</span>
+              <span class="muted">${dict.matchesCount(matched.length)}</span>
               ${(f.q || f.genre || f.library || f.onlyNew || state.pubOnlyAvail)
-                ? `<button id="privClearFilters" type="button">Limpiar filtros</button>`
+                ? `<button id="privClearFilters" type="button">${dict.clearFilters}</button>`
                 : ""}
             </div>
             <div class="grid-books">
-              ${!slice.length ? `<p class="muted">No hay libros que coincidan con el filtro.</p>` : slice.map(b => {
+              ${!slice.length ? `<p class="muted">${dict.noBooksMatch}</p>` : slice.map(b => {
                 const avail = isAvailable(b);
                 return `
                   <div class="book-card">
@@ -1278,14 +1649,14 @@
                       <strong>${esc(b.title)}</strong>
                       <div class="muted">${esc(b.author)} · ${renderLibraryButton(b.library)}</div>
                       <div class="book-meta">
-                        ${isBookNew(b) ? `<span class="badge ok">Novedad</span>` : ""}
+                        ${isBookNew(b) ? `<span class="badge ok">${dict.news}</span>` : ""}
                         <span class="badge genre">${esc(b.genre)}</span>
-                        <span class="badge ${avail ? "ok" : "out"}">${avail ? "Disponible" : "No disponible"}</span>
-                        <span class="badge role-usuario">Stock: ${b.stock}</span>
+                        <span class="badge ${avail ? "ok" : "out"}">${avail ? dict.available : dict.unavailable}</span>
+                        <span class="badge role-usuario">${dict.stockBadge(b.stock)}</span>
                       </div>
                     </div>
                     <button class="primary" ${avail ? "" : "disabled"} onclick="window.__borrow('${b.id}')">
-                      ${avail ? "Pedir prestado" : "Sin stock extra"}
+                      ${avail ? dict.borrowBtn : dict.noExtraStock}
                     </button>
                   </div>
                 `;
@@ -1358,28 +1729,28 @@
 
         box.innerHTML = `
           <div class="card" style="max-width:560px;">
-            <h2>Perfil</h2>
+            <h2>${dict.profileTitle}</h2>
             <form id="profileForm">
-              <label>Nombre visible</label>
+              <label>${dict.displayNameLabel}</label>
               <input id="profName" type="text" value="${esc(user.name)}" required />
-              <label>Correo</label>
+              <label>${dict.emailLabel}</label>
               <input id="profEmail" type="email" value="${esc(user.email || "")}" />
-              <label>Contraseña</label>
+              <label>${dict.passwordLabel}</label>
               <input id="profPass" type="password" value="${esc(user.password)}" required />
 
               ${showLibraryFields ? `
                 <div class="lib-fields-box">
-                  <h3 style="margin-bottom:10px;">Datos de biblioteca</h3>
-                  <label>Nombre de biblioteca</label>
-                  <input id="profLibName" type="text" value="${esc(currentLibName)}" placeholder="Ej. Biblioteca Central" />
-                  <label>Calle / Dirección</label>
-                  <input id="profLibStreet" type="text" value="${esc(currentLibStreet)}" placeholder="Ej. Calle Mayor, 12" />
-                  <label>Enlace web (opcional)</label>
-                  <input id="profLibLink" type="url" value="${esc(currentLibLink)}" placeholder="https://ejemplo-biblioteca.org" />
+                  <h3 style="margin-bottom:10px;">${dict.libDataTitle}</h3>
+                  <label>${dict.libNameLabel}</label>
+                  <input id="profLibName" type="text" value="${esc(currentLibName)}" placeholder="${dict.libNamePlaceholder}" />
+                  <label>${dict.libStreetLabel}</label>
+                  <input id="profLibStreet" type="text" value="${esc(currentLibStreet)}" placeholder="${dict.libStreetPlaceholder}" />
+                  <label>${dict.libLinkLabel}</label>
+                  <input id="profLibLink" type="url" value="${esc(currentLibLink)}" placeholder="${dict.libLinkPlaceholder}" />
                 </div>
               ` : ""}
 
-              <button class="primary" type="submit">Guardar cambios</button>
+              <button class="primary" type="submit">${dict.saveChanges}</button>
             </form>
             <div id="profMsg" class="msg"></div>
           </div>
@@ -1414,7 +1785,7 @@
           }
 
           saveState();
-          setMsg(document.getElementById("profMsg"), "Perfil actualizado.", true);
+          setMsg(document.getElementById("profMsg"), dict.profileUpdated, true);
           render();
         });
       }
@@ -1423,16 +1794,16 @@
         const myLoans = state.loans.filter(l => l.user === user.username).reverse();
         box.innerHTML = `
           <div class="card">
-            <h2>Mis préstamos</h2>
-            ${!myLoans.length ? `<p class="muted">Aún no has pedido libros prestados.</p>` : myLoans.map(l => `
+            <h2>${dict.loansTitle}</h2>
+            ${!myLoans.length ? `<p class="muted">${dict.noLoans}</p>` : myLoans.map(l => `
               <div class="row-item">
                 <div>
                   <strong>${esc(l.title)}</strong>
                   <div class="muted">${renderLibraryButton(l.library)} · ${esc(l.date)}</div>
                 </div>
                 <div class="actions-inline">
-                  <span class="badge ${l.status === "active" ? "pending" : "ok"}">${l.status === "active" ? "Prestado" : "Devuelto"}</span>
-                  ${l.status === "active" ? `<button class="success" onclick="window.__returnLoan('${l.id}')">Devolver</button>` : ""}
+                  <span class="badge ${l.status === "active" ? "pending" : "ok"}">${l.status === "active" ? dict.borrowedBadge : dict.returnedBadge}</span>
+                  ${l.status === "active" ? `<button class="success" onclick="window.__returnLoan('${l.id}')">${dict.returnBtn}</button>` : ""}
                 </div>
               </div>
             `).join("")}
@@ -1448,32 +1819,32 @@
 
         box.innerHTML = `
           <div class="card">
-            <h2>Mis libros (${renderLibraryButton(libName)})</h2>
+            <h2>${dict.myBooksTitle(renderLibraryButton(libName))}</h2>
             <form id="addBookForm" class="form-grid-3">
-              <div><label>Título</label><input id="bTitle" type="text" required /></div>
-              <div><label>Autor</label><input id="bAuthor" type="text" required /></div>
-              <div><label>Género</label><input id="bGenre" type="text" required /></div>
-              <div><label>Stock inicial</label><input id="bStock" type="number" min="0" value="2" required /></div>
+              <div><label>${dict.bookTitleLabel}</label><input id="bTitle" type="text" required /></div>
+              <div><label>${dict.authorLabel}</label><input id="bAuthor" type="text" required /></div>
+              <div><label>${dict.genreLabel}</label><input id="bGenre" type="text" required /></div>
+              <div><label>${dict.initialStockLabel}</label><input id="bStock" type="number" min="0" value="2" required /></div>
               <div style="display:flex;align-items:flex-end;margin-bottom:12px;">
-                <button class="primary" type="submit" style="width:100%;">Dar de alta</button>
+                <button class="primary" type="submit" style="width:100%;">${dict.addBookBtn}</button>
               </div>
             </form>
             <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
-            ${!myBooks.length ? `<p class="muted">No tienes libros en tu biblioteca.</p>` : myBooks.slice(0, 100).map(b => `
+            ${!myBooks.length ? `<p class="muted">${dict.noMyBooks}</p>` : myBooks.slice(0, 100).map(b => `
               <div class="row-item">
                 <div>
-                  <strong>${esc(b.title)}</strong> <span class="badge ${b.active ? "ok" : "out"}">${b.active ? "Alta" : "Baja"}</span>
-                  <div class="muted">${esc(b.author)} · ${esc(b.genre)} · ${renderLibraryButton(b.library)} · Stock: <strong>${b.stock}</strong></div>
+                  <strong>${esc(b.title)}</strong> <span class="badge ${b.active ? "ok" : "out"}">${b.active ? dict.activeBadge : dict.inactiveBadge}</span>
+                  <div class="muted">${esc(b.author)} · ${esc(b.genre)} · ${renderLibraryButton(b.library)} · ${dict.stockStrong(b.stock)}</div>
                 </div>
                 <div class="actions-inline">
-                  <button onclick="window.__stock('${b.id}', 1)">+1 stock</button>
-                  <button onclick="window.__stock('${b.id}', -1)">-1 stock</button>
-                  <button class="warning" onclick="window.__toggleActive('${b.id}')">${b.active ? "Dar de baja" : "Dar de alta"}</button>
-                  <button class="danger" onclick="window.__deleteBook('${b.id}')">Eliminar</button>
+                  <button onclick="window.__stock('${b.id}', 1)">${dict.plusStock}</button>
+                  <button onclick="window.__stock('${b.id}', -1)">${dict.minusStock}</button>
+                  <button class="warning" onclick="window.__toggleActive('${b.id}')">${b.active ? dict.deactivateBtn : dict.activateBtn}</button>
+                  <button class="danger" onclick="window.__deleteBook('${b.id}')">${dict.deleteBtn}</button>
                 </div>
               </div>
             `).join("")}
-            ${myBooks.length > 100 ? `<p class="muted">Mostrando los primeros 100 de ${myBooks.length} libros.</p>` : ""}
+            ${myBooks.length > 100 ? `<p class="muted">${dict.showingFirstBooks(100, myBooks.length)}</p>` : ""}
           </div>
         `;
 
@@ -1502,23 +1873,23 @@
         const pending = state.users.filter(u => u.libraryRequest?.status === "pending");
         box.innerHTML = `
           <div class="card">
-            <h2>Administración — Solicitudes de biblioteca (${pending.length})</h2>
-            ${!pending.length ? `<p class="muted">Sin solicitudes pendientes.</p>` : pending.map(u => `
+            <h2>${dict.adminTitle(pending.length)}</h2>
+            ${!pending.length ? `<p class="muted">${dict.noPendingReq}</p>` : pending.map(u => `
               <div class="row-item">
                 <div>
                   <strong>${esc(u.username)}</strong> — <span class="muted">${esc(u.libraryRequest.libraryName)}</span>
                   <div class="muted">
-                    ${u.libraryRequest.street ? `Calle: ${esc(u.libraryRequest.street)}` : "Sin calle"}
-                    ${u.libraryRequest.link ? ` · Web: ${esc(u.libraryRequest.link)}` : ""}
+                    ${u.libraryRequest.street ? dict.streetPrefix(esc(u.libraryRequest.street)) : dict.noStreet}
+                    ${u.libraryRequest.link ? dict.webPrefix(esc(u.libraryRequest.link)) : ""}
                   </div>
                 </div>
                 <div class="actions-inline">
-                  <button class="success" onclick="window.__decideLib('${esc(u.username)}', true)">Aceptar</button>
-                  <button class="danger" onclick="window.__decideLib('${esc(u.username)}', false)">Rechazar</button>
+                  <button class="success" onclick="window.__decideLib('${esc(u.username)}', true)">${dict.acceptBtn}</button>
+                  <button class="danger" onclick="window.__decideLib('${esc(u.username)}', false)">${dict.rejectBtn}</button>
                 </div>
               </div>
             `).join("")}
-            <h3 style="margin-top:20px;">Usuarios</h3>
+            <h3 style="margin-top:20px;">${dict.usersHeading}</h3>
             ${state.users.map(u => `
               <div class="row-item">
                 <div>
@@ -1575,6 +1946,8 @@
     };
 
     function render() {
+      const lang = getLang();
+      applyLang(lang);
       applyTheme(getTheme());
       const user = state.users.find(u => u.username === state.sessionUser);
       const floatingHeader = document.getElementById("floatingHeader");
